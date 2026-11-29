@@ -16,10 +16,12 @@ spec:
   selector:
     matchLabels:
       {{- include "dr-demo-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: app
   template:
     metadata:
       labels:
         {{- include "dr-demo-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: app
     spec:
       serviceAccountName: {{ include "dr-demo-app.fullname" . }}
       securityContext:
