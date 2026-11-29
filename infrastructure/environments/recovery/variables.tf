@@ -79,3 +79,9 @@ variable "cluster_public_access_cidrs" {
   type        = list(string)
   default     = ["127.0.0.1/32"]
 }
+
+variable "endpoint_public_access" {
+  description = "Whether the EKS API server endpoint is reachable from the public internet. Defaults to false (private-only)."
+  type        = bool
+  default     = false
+}

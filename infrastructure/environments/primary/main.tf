@@ -44,4 +44,5 @@ module "eks_cluster" {
   node_min_size               = var.node_min_size
   node_max_size               = var.node_max_size
   cluster_public_access_cidrs = var.cluster_public_access_cidrs
+  endpoint_public_access      = var.endpoint_public_access
 }
