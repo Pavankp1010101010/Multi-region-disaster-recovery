@@ -10,7 +10,7 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Stage 0 (scope and safety), Stage 1 (design decisions and architecture), and Stage 2 (demo application) are complete. Stage 3 (Terraform infrastructure foundations) is next. No AWS resources have been provisioned yet.
+Stage 0 (scope and safety), Stage 1 (design decisions and architecture), Stage 2 (demo application), and Stage 3 (Terraform foundations: networking, IAM, state backend, CI) are complete. Stage 4 (EKS clusters and application deployment) is next. Networking and IAM foundations are live in both regions; no application compute, database, or object storage has been provisioned yet.
 
 ## Start here
 
@@ -18,7 +18,8 @@ Stage 0 (scope and safety), Stage 1 (design decisions and architecture), and Sta
 2. Read [docs/architecture/README.md](docs/architecture/README.md) for the architecture and failover flow diagrams.
 3. Read [docs/decisions/](docs/decisions/README.md) for the scope/safety definition and the design decisions behind this project (warm standby, database recovery method, DNS failover, Terraform state, manual failback) and [docs/decisions/LIMITATIONS.md](docs/decisions/LIMITATIONS.md) for known trade-offs.
 4. Run the [demo application](application/README.md) locally and its tests.
-5. Use the README and plan as the handoff context when continuing in a new session.
+5. See [infrastructure/](infrastructure/README.md) for the Terraform networking/IAM/state-backend foundations.
+6. Use the README and plan as the handoff context when continuing in a new session.
 
 ## Project outcome
 

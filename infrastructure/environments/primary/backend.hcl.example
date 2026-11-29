@@ -1,4 +1,6 @@
 bucket       = "<state-bucket-name-from-bootstrap-output>"
 key          = "primary/foundation.tfstate"
-region       = "us-east-1"
+# region here is the state BUCKET's region (wherever bootstrap/state-backend
+# was applied), not necessarily this environment's own AWS region.
+region       = "<state-bucket-region-from-bootstrap>"
 use_lockfile = true
