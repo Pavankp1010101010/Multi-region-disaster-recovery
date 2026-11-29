@@ -1,0 +1,45 @@
+# Internal-only documentation (A-Z notes, manual test steps, scratch architecture work)
+# This is intentionally never pushed to GitHub.
+/internal/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secrets / credentials / local config
+*.pem
+*.key
+*.pfx
+.env
+.env.*
+!*.env.example
+kubeconfig
+kubeconfig.*
+*-config.json
+!package.json
+!tsconfig.json
+
+# AWS
+.aws-sam/
+
+# Node
+node_modules/
+npm-debug.log*
+dist/
+coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
