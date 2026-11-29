@@ -10,13 +10,14 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Planning and repository bootstrap. The project name and folder are chosen. The architecture and technology choices below are recommendations, not yet implementation decisions. No AWS resources should be provisioned until the design, region pair, cost estimate, account, and safety boundaries have been reviewed.
+Stage 0 (scope and safety) and Stage 1 (design decisions and architecture) are complete. Stage 2 (demo application) is next. No AWS resources have been provisioned yet.
 
 ## Start here
 
-1. Read [PROJECT_PLAN.md](./PROJECT_PLAN.md) for the full objective, proposed design and technology stack, staged checkpoints, safety guidance, and next decisions.
-2. Complete Stage 0 before provisioning any cloud resources.
-3. Use the README and plan as the handoff context when continuing in a new session.
+1. Read [PROJECT_PLAN.md](./PROJECT_PLAN.md) for the full objective, staged checkpoints, and safety guidance.
+2. Read [docs/architecture/README.md](docs/architecture/README.md) for the architecture and failover flow diagrams.
+3. Read [docs/decisions/](docs/decisions/README.md) for the scope/safety definition and the design decisions behind this project (warm standby, database recovery method, DNS failover, Terraform state, manual failback) and [docs/decisions/LIMITATIONS.md](docs/decisions/LIMITATIONS.md) for known trade-offs.
+4. Use the README and plan as the handoff context when continuing in a new session.
 
 ## Project outcome
 
@@ -31,7 +32,7 @@ The intended end state is a small, reproducible application platform that can be
 
 ## Important constraints
 
-- The proposed design is a warm standby: recovery infrastructure is ready at reduced capacity. Confirm the design and cost before implementation.
+- The design is a warm standby: recovery infrastructure is ready at reduced capacity (see [docs/decisions/0001-warm-standby.md](docs/decisions/0001-warm-standby.md)).
 - Multi-AZ high availability and cross-region disaster recovery address different failure scenarios; this project is specifically about regional recovery.
 - Recovery objectives are targets until measured. Do not claim an RTO or RPO that has not been demonstrated.
 - Backups must be restored in a test exercise to count as validated recovery capability.
