@@ -49,3 +49,7 @@ output "eks_oidc_provider_arn" {
 output "eks_lb_controller_role_arn" {
   value = module.eks_cluster.lb_controller_role_arn
 }
+
+output "ecr_repository_url" {
+  value = module.ecr_repository.repository_url
+}

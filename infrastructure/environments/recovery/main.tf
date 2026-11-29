@@ -46,3 +46,10 @@ module "eks_cluster" {
   cluster_public_access_cidrs = var.cluster_public_access_cidrs
   endpoint_public_access      = var.endpoint_public_access
 }
+
+module "ecr_repository" {
+  source = "../../modules/ecr-repository"
+
+  project_name = var.project_name
+  environment  = var.environment_role
+}
