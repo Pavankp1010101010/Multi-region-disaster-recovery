@@ -1,0 +1,12 @@
+{{ include "dr-demo-app.fullname" . }} has been deployed.
+
+Region: {{ .Values.region.name }}
+Replicas: {{ .Values.replicaCount }}
+
+Check status:
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl get deployment {{ include "dr-demo-app.fullname" . }}
+
+Port-forward to test locally without an Ingress:
+  kubectl port-forward svc/{{ include "dr-demo-app.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080/healthz

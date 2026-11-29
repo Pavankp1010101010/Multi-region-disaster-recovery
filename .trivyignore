@@ -1,0 +1,8 @@
+# Trivy ignore file — every entry here must be documented with a reason in
+# docs/decisions/LIMITATIONS.md, infrastructure/README.md, or platform/README.md.
+# Do not add entries without a corresponding documented justification.
+
+# KSV-01010: ConfigMap key "HEARTBEAT_INTERVAL_MS" (platform/kubernetes/dr-demo-app)
+# is a plain integer (milliseconds), not a secret - false positive on the key name.
+# See platform/README.md "Accepted security scan findings".
+KSV-01010

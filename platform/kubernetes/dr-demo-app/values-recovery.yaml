@@ -1,0 +1,27 @@
+# Recovery environment overrides: warm standby at reduced capacity (see
+# docs/decisions/0001-warm-standby.md). Replace image.repository with your
+# own recovery-region ECR repository URL.
+
+image:
+  repository: "<recovery-account-id>.dkr.ecr.<recovery-region>.amazonaws.com/dr-demo-app"
+  tag: "v1"
+
+region:
+  name: "recovery"
+
+# Reduced capacity until a failover is declared, then scaled up as part of
+# the recovery runbook (see docs/runbooks/, added in Stage 8).
+replicaCount: 1
+
+# With a single replica, a strict PodDisruptionBudget would block all
+# voluntary disruption (e.g. node drains) — disabled here, revisit once
+# replica count increases during an actual failover.
+podDisruptionBudget:
+  enabled: false
+
+ingress:
+  enabled: true
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz

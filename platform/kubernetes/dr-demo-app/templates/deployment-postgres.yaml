@@ -1,0 +1,74 @@
+{{- if .Values.bundledPostgres.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dr-demo-app.postgresFullname" . }}
+  labels:
+    {{- include "dr-demo-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "dr-demo-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: postgres
+  template:
+    metadata:
+      labels:
+        {{- include "dr-demo-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: postgres
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        # trivy:ignore:KSV-0012 official postgres:alpine image needs to start as root to fix up data-directory ownership before dropping privileges internally; accepted only for this temporary bridge database (see platform/README.md)
+        # trivy:ignore:KSV-0014 same reason - needs a writable root filesystem for the Alpine entrypoint's privilege-drop sequence
+        - name: postgres
+          image: {{ .Values.bundledPostgres.image | quote }}
+          # runAsNonRoot/readOnlyRootFilesystem are deliberately not set here:
+          # the official postgres:alpine image's entrypoint must start as
+          # root to fix up data-directory ownership before dropping
+          # privileges internally, and needs a writable root filesystem for
+          # that same reason. Accepted for this explicitly temporary,
+          # non-persistent bridge database only — see platform/README.md.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: {{ .Values.bundledPostgres.user | quote }}
+            - name: POSTGRES_DB
+              value: {{ .Values.bundledPostgres.database | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dr-demo-app.postgresFullname" . }}
+                  key: postgres-password
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ .Values.bundledPostgres.user | quote }}]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ .Values.bundledPostgres.user | quote }}]
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.bundledPostgres.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        # Ephemeral by design: this bundled Postgres is a temporary bridge
+        # until Stage 5 wires in a managed RDS cross-region replica. Data
+        # does not survive pod rescheduling.
+        - name: data
+          emptyDir: {}
+{{- end }}

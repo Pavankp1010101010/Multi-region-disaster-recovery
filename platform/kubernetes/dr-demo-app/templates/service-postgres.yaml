@@ -1,0 +1,17 @@
+{{- if .Values.bundledPostgres.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dr-demo-app.postgresFullname" . }}
+  labels:
+    {{- include "dr-demo-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5432
+      targetPort: 5432
+  selector:
+    {{- include "dr-demo-app.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+{{- end }}

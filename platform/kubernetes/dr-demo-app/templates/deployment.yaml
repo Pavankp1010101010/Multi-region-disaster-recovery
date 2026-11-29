@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dr-demo-app.fullname" . }}
+  labels:
+    {{- include "dr-demo-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    # Zero-downtime rollouts: never drop below current replica count, add one
+    # extra pod at a time while rolling forward.
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "dr-demo-app.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "dr-demo-app.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "dr-demo-app.fullname" . }}
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dr-demo-app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: {{ include "dr-demo-app.fullname" . }}
+          env:
+            {{- if .Values.bundledPostgres.enabled }}
+            - name: PGHOST
+              value: {{ include "dr-demo-app.postgresFullname" . | quote }}
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: {{ .Values.bundledPostgres.user | quote }}
+            - name: PGDATABASE
+              value: {{ .Values.bundledPostgres.database | quote }}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dr-demo-app.postgresFullname" . }}
+                  key: postgres-password
+            {{- else }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.externalDatabase.secretName }}
+                  key: database-url
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      {{- if .Values.bundledPostgres.enabled }}
+      initContainers:
+        - name: wait-for-postgres
+          image: {{ .Values.bundledPostgres.image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h {{ include "dr-demo-app.postgresFullname" . }} -p 5432 -U {{ .Values.bundledPostgres.user | quote }}; do
+                echo "waiting for postgres..."
+                sleep 2
+              done
+      {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+

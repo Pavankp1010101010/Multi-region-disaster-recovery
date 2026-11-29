@@ -34,6 +34,10 @@ kubeconfig.*
 # AWS
 .aws-sam/
 
+# Kubernetes / GitOps local-only overrides containing account-specific values
+*.local.yaml
+*.local.yml
+
 # Node
 node_modules/
 npm-debug.log*

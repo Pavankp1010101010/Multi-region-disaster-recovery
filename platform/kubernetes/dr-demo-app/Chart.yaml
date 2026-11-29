@@ -1,0 +1,11 @@
+apiVersion: v2
+name: dr-demo-app
+description: >
+  Helm chart for the Multi-Region Disaster Recovery demo application.
+  Includes an optional bundled PostgreSQL (for early-stage/local use before
+  Stage 5's managed RDS cross-region replica is wired in) and the application
+  itself, with health/readiness probes, resource limits, a PodDisruptionBudget,
+  and a safe (zero-downtime) rolling update strategy.
+type: application
+version: 0.1.0
+appVersion: "v1"

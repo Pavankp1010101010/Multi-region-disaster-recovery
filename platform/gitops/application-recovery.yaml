@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dr-demo-app
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Pavankp1010101010/Multi-region-disaster-recovery.git
+    targetRevision: main
+    path: platform/kubernetes/dr-demo-app
+    helm:
+      valueFiles:
+        - values-recovery.yaml
+      # Override with your own ECR repository URL (see
+      # infrastructure/environments/recovery `terraform output ecr_repository_url`).
+      parameters:
+        - name: image.repository
+          value: "<your-account-id>.dkr.ecr.<recovery-region>.amazonaws.com/dr-demo-app"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

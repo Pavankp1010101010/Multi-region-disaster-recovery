@@ -1,14 +1,16 @@
-name: Terraform CI
+name: Infrastructure and Kubernetes CI
 
 on:
   pull_request:
     paths:
       - "infrastructure/**"
+      - "platform/**"
       - ".github/workflows/terraform-ci.yml"
   push:
     branches: [main]
     paths:
       - "infrastructure/**"
+      - "platform/**"
       - ".github/workflows/terraform-ci.yml"
   workflow_dispatch: {}
 
@@ -55,7 +57,7 @@ jobs:
         working-directory: ${{ matrix.working_directory }}
 
   security-scan:
-    name: Trivy config scan
+    name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -65,6 +67,7 @@ jobs:
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           scan-type: config
-          scan-ref: infrastructure/
+          scan-ref: .
+          skip-dirs: application/node_modules
           severity: MEDIUM,HIGH,CRITICAL
           exit-code: "1"

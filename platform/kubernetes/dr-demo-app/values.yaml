@@ -1,0 +1,71 @@
+# Default values — generic/portable. Override per environment via
+# values-primary.yaml / values-recovery.yaml or your own values file.
+
+image:
+  repository: ""   # e.g. <account-id>.dkr.ecr.<region>.amazonaws.com/dr-demo-app
+  tag: "v1"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+region:
+  name: "unknown"   # surfaced in /api/meta and heartbeat source, e.g. "primary" or "recovery"
+
+app:
+  env: "production"
+  seedData: "true"
+  autoMigrate: "true"
+  enableHeartbeat: "false"
+  heartbeatIntervalMs: "10000"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+ingress:
+  enabled: false
+  className: "alb"
+  annotations: {}
+  host: ""
+  path: /
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# A minimal, ephemeral-storage PostgreSQL bundled for early-stage use before
+# Stage 5 wires in a managed RDS cross-region replica. Not for production
+# use: no persistent volume, no backups, no replication. Set
+# bundledPostgres.enabled=false and provide externalDatabase.secretName once
+# RDS is available.
+bundledPostgres:
+  enabled: true
+  image: "postgres:16-alpine"
+  database: dr_demo
+  user: dr_demo
+  # If not set, a random password is generated at install time and stored in
+  # a Kubernetes Secret (never committed to source control).
+  password: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+# Used instead of bundledPostgres once a real (e.g. RDS) database is
+# available. The referenced Secret must contain a "database-url" key.
+externalDatabase:
+  secretName: ""
+
+dbSsl: "false"

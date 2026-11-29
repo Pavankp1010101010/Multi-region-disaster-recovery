@@ -1,0 +1,19 @@
+# Primary environment overrides. Replace the image.repository with your own
+# ECR repository URL (see `terraform output ecr_repository_url` in
+# infrastructure/environments/primary).
+
+image:
+  repository: "<primary-account-id>.dkr.ecr.<primary-region>.amazonaws.com/dr-demo-app"
+  tag: "v1"
+
+region:
+  name: "primary"
+
+replicaCount: 2
+
+ingress:
+  enabled: true
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
