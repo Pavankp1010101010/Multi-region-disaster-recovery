@@ -1,0 +1,3 @@
+aws_region   = "us-east-1"
+project_name = "my-dr-project"
+# bucket_name_override = "my-dr-project-tfstate" # optional
