@@ -12,8 +12,12 @@ FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 
-# Run as a non-root user.
-RUN addgroup -S app && adduser -S app -G app
+# Run as a non-root user with an explicit numeric UID/GID (rather than a
+# named user) so Kubernetes can verify runAsNonRoot statically from the
+# image metadata, without needing to resolve the user at runtime. 10001 is
+# used (rather than 1000) to avoid colliding with the base image's existing
+# "node" user/group.
+RUN addgroup -g 10001 -S app && adduser -u 10001 -S app -G app
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY package.json ./

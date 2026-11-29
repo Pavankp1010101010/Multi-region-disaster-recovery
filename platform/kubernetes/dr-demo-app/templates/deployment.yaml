@@ -32,6 +32,11 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             runAsNonRoot: true
+            # Matches the explicit numeric UID set in application/Dockerfile.
+            # Required: Kubernetes cannot statically verify a named image
+            # USER (vs. a numeric UID) is non-root, so runAsNonRoot alone
+            # is rejected with "image has non-numeric user" otherwise.
+            runAsUser: 10001
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]

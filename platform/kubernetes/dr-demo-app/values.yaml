@@ -3,7 +3,7 @@
 
 image:
   repository: ""   # e.g. <account-id>.dkr.ecr.<region>.amazonaws.com/dr-demo-app
-  tag: "v1"
+  tag: "v2"
   pullPolicy: IfNotPresent
 
 replicaCount: 1
