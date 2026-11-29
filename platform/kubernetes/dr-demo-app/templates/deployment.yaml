@@ -83,11 +83,11 @@ spec:
               mountPath: /tmp
       {{- if .Values.bundledPostgres.enabled }}
       initContainers:
+        # trivy:ignore:KSV-0012 the postgres:alpine image's default user is root (no non-root user override given here, since we only run pg_isready via a direct command, not the image's entrypoint); accepted for this temporary bridge database only (see platform/README.md)
         - name: wait-for-postgres
           image: {{ .Values.bundledPostgres.image | quote }}
           securityContext:
             allowPrivilegeEscalation: false
-            runAsNonRoot: true
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]

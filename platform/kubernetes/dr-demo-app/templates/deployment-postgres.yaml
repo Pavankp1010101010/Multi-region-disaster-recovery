@@ -28,16 +28,15 @@ spec:
         # trivy:ignore:KSV-0014 same reason - needs a writable root filesystem for the Alpine entrypoint's privilege-drop sequence
         - name: postgres
           image: {{ .Values.bundledPostgres.image | quote }}
-          # runAsNonRoot/readOnlyRootFilesystem are deliberately not set here:
-          # the official postgres:alpine image's entrypoint must start as
-          # root to fix up data-directory ownership before dropping
-          # privileges internally, and needs a writable root filesystem for
-          # that same reason. Accepted for this explicitly temporary,
-          # non-persistent bridge database only — see platform/README.md.
+          # runAsNonRoot/readOnlyRootFilesystem/dropped capabilities are
+          # deliberately not set here: the official postgres:alpine image's
+          # entrypoint must start as root with CAP_CHOWN/CAP_FOWNER to fix up
+          # data-directory ownership before dropping privileges internally,
+          # and needs a writable root filesystem for that same reason.
+          # Accepted for this explicitly temporary, non-persistent bridge
+          # database only — see platform/README.md.
           securityContext:
             allowPrivilegeEscalation: false
-            capabilities:
-              drop: ["ALL"]
           ports:
             - containerPort: 5432
           env:
