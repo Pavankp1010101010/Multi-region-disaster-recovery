@@ -63,9 +63,9 @@ variable "cluster_public_access_cidrs" {
 }
 
 variable "node_instance_types" {
-  description = "EC2 instance types for the default managed node group."
+  description = "EC2 instance types for the default managed node group. Defaults to a Free Tier-eligible type so this works out-of-the-box on new/restricted AWS accounts; increase if your account allows larger instances and your workload needs more headroom."
   type        = list(string)
-  default     = ["t3.medium"]
+  default     = ["t3.small"]
 }
 
 variable "node_desired_size" {
