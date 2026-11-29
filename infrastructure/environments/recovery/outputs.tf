@@ -33,3 +33,19 @@ output "eks_node_role_arn" {
 output "aws_region" {
   value = var.aws_region
 }
+
+output "eks_cluster_name" {
+  value = module.eks_cluster.cluster_name
+}
+
+output "eks_cluster_endpoint" {
+  value = module.eks_cluster.cluster_endpoint
+}
+
+output "eks_oidc_provider_arn" {
+  value = module.eks_cluster.oidc_provider_arn
+}
+
+output "eks_lb_controller_role_arn" {
+  value = module.eks_cluster.lb_controller_role_arn
+}

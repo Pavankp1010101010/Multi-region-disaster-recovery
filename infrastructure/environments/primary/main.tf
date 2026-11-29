@@ -27,3 +27,21 @@ module "iam_cluster_roles" {
   project_name = var.project_name
   environment  = var.environment_role
 }
+
+module "eks_cluster" {
+  source = "../../modules/eks-cluster"
+
+  project_name                = var.project_name
+  environment                 = var.environment_role
+  vpc_id                      = module.networking.vpc_id
+  private_subnet_ids          = module.networking.private_subnet_ids
+  public_subnet_ids           = module.networking.public_subnet_ids
+  cluster_role_arn            = module.iam_cluster_roles.eks_cluster_role_arn
+  node_role_arn               = module.iam_cluster_roles.eks_node_role_arn
+  kubernetes_version          = var.kubernetes_version
+  node_instance_types         = var.node_instance_types
+  node_desired_size           = var.node_desired_size
+  node_min_size               = var.node_min_size
+  node_max_size               = var.node_max_size
+  cluster_public_access_cidrs = var.cluster_public_access_cidrs
+}

@@ -43,3 +43,39 @@ variable "single_nat_gateway" {
   type        = bool
   default     = true
 }
+
+variable "kubernetes_version" {
+  description = "EKS Kubernetes version."
+  type        = string
+  default     = "1.31"
+}
+
+variable "node_instance_types" {
+  description = "EC2 instance types for the EKS managed node group."
+  type        = list(string)
+  default     = ["t3.medium"]
+}
+
+variable "node_desired_size" {
+  description = "Desired number of worker nodes."
+  type        = number
+  default     = 2
+}
+
+variable "node_min_size" {
+  description = "Minimum number of worker nodes."
+  type        = number
+  default     = 1
+}
+
+variable "node_max_size" {
+  description = "Maximum number of worker nodes."
+  type        = number
+  default     = 3
+}
+
+variable "cluster_public_access_cidrs" {
+  description = "CIDR blocks allowed to reach the public EKS API endpoint. Deliberately defaults to a non-functional placeholder — set to your own IP/CIDR before applying."
+  type        = list(string)
+  default     = ["127.0.0.1/32"]
+}
