@@ -10,7 +10,7 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Stage 0 (scope and safety), Stage 1 (design decisions and architecture), Stage 2 (demo application), and Stage 3 (Terraform foundations: networking, IAM, state backend, CI) are complete. Stage 4 (EKS clusters and application deployment) is next. Networking and IAM foundations are live in both regions; no application compute, database, or object storage has been provisioned yet.
+Stage 0 (scope and safety), Stage 1 (design decisions and architecture), Stage 2 (demo application), Stage 3 (Terraform foundations), and Stage 4 (EKS clusters, GitOps application deployment) are complete and verified live in both regions — the application is reachable via its own Application Load Balancer in each region, serving the demo API with region-specific metadata. Stage 5 (database/object/image replication across regions) is next.
 
 ## Start here
 
@@ -19,7 +19,8 @@ Stage 0 (scope and safety), Stage 1 (design decisions and architecture), Stage 2
 3. Read [docs/decisions/](docs/decisions/README.md) for the scope/safety definition and the design decisions behind this project (warm standby, database recovery method, DNS failover, Terraform state, manual failback) and [docs/decisions/LIMITATIONS.md](docs/decisions/LIMITATIONS.md) for known trade-offs.
 4. Run the [demo application](application/README.md) locally and its tests.
 5. See [infrastructure/](infrastructure/README.md) for the Terraform networking/IAM/state-backend foundations.
-6. Use the README and plan as the handoff context when continuing in a new session.
+6. See [platform/](platform/README.md) for the EKS Kubernetes/Helm/Argo CD GitOps deployment.
+7. Use the README and plan as the handoff context when continuing in a new session.
 
 ## Project outcome
 
