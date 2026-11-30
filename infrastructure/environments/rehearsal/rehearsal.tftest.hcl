@@ -123,6 +123,17 @@ run "account_limited_retention" {
   }
 }
 
+run "source_network_fence" {
+  command = plan
+  variables {
+    fence_source_access = true
+  }
+  assert {
+    condition     = length(aws_security_group.source.ingress) == 0 && length(aws_security_group.recovery.ingress) == 1
+    error_message = "The source fence must remove only isolated source client ingress."
+  }
+}
+
 run "promotion_configuration" {
   command = plan
   variables {

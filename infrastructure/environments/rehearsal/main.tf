@@ -42,12 +42,17 @@ resource "aws_security_group" "source" {
   description = "PostgreSQL access from the rehearsal client security group"
   vpc_id      = var.primary_vpc_id
 
-  ingress {
-    protocol        = "tcp"
-    from_port       = 5432
-    to_port         = 5432
-    security_groups = [var.primary_client_security_group_id]
-  }
+  ingress = var.fence_source_access ? [] : [{
+    description      = ""
+    protocol         = "tcp"
+    from_port        = 5432
+    to_port          = 5432
+    security_groups  = [var.primary_client_security_group_id]
+    cidr_blocks      = []
+    ipv6_cidr_blocks = []
+    prefix_list_ids  = []
+    self             = false
+  }]
 }
 
 resource "aws_security_group" "recovery" {

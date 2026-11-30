@@ -57,11 +57,16 @@ outputs; keep them and state files private.
 Promotion is irreversible. Do not set `promote_recovery = true` on a fresh
 stack. First freeze **all** isolated source writes, record the final committed
 data point, wait for the isolated replica to catch up, and verify backups and
-the application test plan. Set the variable only on the existing rehearsal
-stack, save a new plan, and confirm the only intended DB change is an in-place
-promotion of its recovery instance before applying. Verify actual RDS status,
-replication source and application writes afterward; a Terraform plan alone is
-not proof. Never use this procedure against an unrelated database.
+the application test plan. After draining database clients, the optional
+`fence_source_access = true` removes the source security group's client
+ingress. Review and apply this separately, then verify the effective AWS rule.
+Security-group changes alone do not terminate every established connection,
+so they are not a substitute for stopping and draining writers. Set
+`promote_recovery` only on the existing rehearsal stack, save a new plan, and
+confirm the only intended DB change is an in-place promotion of its recovery
+instance before applying. Verify actual RDS status, replication source and
+application writes afterward; a Terraform plan alone is not proof. Never use
+this procedure against an unrelated database.
 
 Both instances default to deletion protection and require final snapshots.
 After failback and evidence review, explicitly set `deletion_protection =

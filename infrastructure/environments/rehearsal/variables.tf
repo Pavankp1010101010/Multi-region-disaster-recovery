@@ -56,6 +56,12 @@ variable "backup_retention_days" {
   }
 }
 
+variable "fence_source_access" {
+  description = "Remove rehearsal client ingress from the isolated source after stopping and draining all writers."
+  type        = bool
+  default     = false
+}
+
 variable "promote_recovery" {
   description = "Promote the isolated recovery replica; inspect the plan and freeze exercise writes first. Irreversible."
   type        = bool

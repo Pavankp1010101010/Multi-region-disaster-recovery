@@ -14,6 +14,8 @@ instance_class                 = "db.t3.micro"
 # Defaults to 7. A lower value reduces recovery history; use only if required.
 backup_retention_days             = 7
 
+# Only fence after stopping writers and verifying the final committed data.
+fence_source_access = false
 # Promotion is irreversible. Only change after freezing the isolated source.
 promote_recovery = false
 # Retain protection until explicit cleanup and snapshot review.
