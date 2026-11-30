@@ -30,6 +30,7 @@ jobs:
           - infrastructure/bootstrap/state-backend
           - infrastructure/environments/primary
           - infrastructure/environments/recovery
+          - infrastructure/environments/rehearsal
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -108,6 +109,11 @@ jobs:
         run: |
           terraform init -backend=false
           terraform test
+
+      - name: Test isolated rehearsal database configuration
+        if: matrix.working_directory == 'infrastructure/environments/rehearsal'
+        working-directory: infrastructure/environments/rehearsal
+        run: terraform test
 
   security-scan:
     name: Trivy config scan (infrastructure + platform)

@@ -1,0 +1,91 @@
+mock_provider "aws" {
+  mock_resource "aws_db_instance" {
+    override_during = plan
+    defaults = {
+      arn = "arn:aws:rds:us-east-1:123456789012:db:isolated-source"
+    }
+  }
+  mock_data "aws_db_snapshot" {
+    defaults = {
+      encrypted = true
+      engine    = "postgres"
+      status    = "available"
+    }
+  }
+}
+mock_provider "aws" {
+  alias = "recovery"
+}
+
+run "reject_unencrypted_snapshot" {
+  command = plan
+  override_data {
+    target = data.aws_db_snapshot.source
+    values = {
+      encrypted = false
+      engine    = "postgres"
+      status    = "available"
+    }
+  }
+  expect_failures = [aws_db_instance.source]
+}
+
+variables {
+  project_name                   = "example"
+  rehearsal_name                 = "example-drill"
+  primary_region                 = "us-east-1"
+  recovery_region                = "us-west-2"
+  source_snapshot_identifier     = "example-snapshot"
+  primary_db_subnet_group_name   = "primary-subnets"
+  primary_db_security_group_ids  = ["sg-primary"]
+  recovery_db_subnet_group_name  = "recovery-subnets"
+  recovery_db_security_group_ids = ["sg-recovery"]
+  recovery_kms_key_arn           = "arn:aws:kms:us-west-2:123456789012:key/example"
+}
+
+run "isolated_defaults" {
+  command = plan
+  assert {
+    condition     = aws_db_instance.source.snapshot_identifier == var.source_snapshot_identifier && aws_db_instance.source.identifier != aws_db_instance.recovery.identifier
+    error_message = "The source must be restored independently and the two databases must be distinct."
+  }
+  assert {
+    condition     = data.aws_db_snapshot.source.snapshot_type == "manual"
+    error_message = "The source snapshot lookup must require a manual snapshot."
+  }
+  assert {
+    condition     = !aws_db_instance.source.publicly_accessible && !aws_db_instance.recovery.publicly_accessible && aws_db_instance.source.deletion_protection && aws_db_instance.recovery.deletion_protection && !aws_db_instance.source.skip_final_snapshot && !aws_db_instance.recovery.skip_final_snapshot
+    error_message = "Both rehearsal databases must be private and protected against accidental deletion."
+  }
+  assert {
+    condition     = aws_db_instance.recovery.replicate_source_db == aws_db_instance.source.arn && aws_db_instance.recovery.storage_encrypted
+    error_message = "The recovery database must be an encrypted replica of the isolated source."
+  }
+}
+
+run "invalid_name" {
+  command = plan
+  variables {
+    rehearsal_name = "INVALID"
+  }
+  expect_failures = [var.rehearsal_name]
+}
+
+run "same_region_rejected" {
+  command = plan
+  variables {
+    recovery_region = "us-east-1"
+  }
+  expect_failures = [var.recovery_region]
+}
+
+run "promotion_configuration" {
+  command = plan
+  variables {
+    promote_recovery = true
+  }
+  assert {
+    condition     = aws_db_instance.recovery.replicate_source_db == null && aws_db_instance.recovery.backup_retention_period == 1 && aws_db_instance.recovery.deletion_protection
+    error_message = "Promoting the isolated replica must retain protection and enable backups."
+  }
+}
