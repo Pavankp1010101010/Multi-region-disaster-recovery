@@ -26,6 +26,7 @@ This project is portfolio/demonstration-scale. Being explicit about its limitati
 - The recovery database connection secret does not contain the inherited database password. The primary connection secret can be replicated into the recovery region; its password was used successfully to connect to the recovery database and create a disposable Kubernetes Secret using recovery-region secret reads. A full primary-region outage and recovery of the complete application have not been exercised. Secret replication lag, recovery-region KMS access, IAM permissions, and Kubernetes Secret access remain dependencies.
 - Recovery Terraform reads primary environment state to configure the database replica and backup replication. If that state or its backend is unavailable during a primary-region outage, a fresh recovery apply may be blocked; recovery of the state backend and a primary-independent apply have not been demonstrated.
 - Optional external `/readyz` checks use Route 53 health-check metrics and alarms in `us-east-1`, with notifications in that region. They cannot be relied on during a regional outage affecting that monitoring path and do not verify all pods or recovery dependencies.
+- Optional recovery image monitoring depends on scheduled GitHub Actions, OIDC, ECR and CloudWatch. Missing metrics trigger an alarm, but can indicate a verifier or GitHub outage rather than an unavailable image. A successful metadata lookup does not prove image layers can be pulled or that a deployment starts.
 
 ## Cost and infrastructure
 

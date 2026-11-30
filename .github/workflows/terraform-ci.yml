@@ -88,6 +88,13 @@ jobs:
           terraform init -backend=false
           terraform test
 
+      - name: Test image readiness alarm configuration
+        if: matrix.working_directory == 'infrastructure/environments/recovery'
+        working-directory: infrastructure/modules/image-readiness-observability
+        run: |
+          terraform init -backend=false
+          terraform test
+
   security-scan:
     name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest

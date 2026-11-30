@@ -189,6 +189,21 @@ variable "s3_replication_latency_threshold_seconds" {
   default     = 300
 }
 
+variable "enable_image_readiness_observability" {
+  description = "Create a recovery ECR image verifier alarm; requires alert notifications and the scheduled verifier workflow."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_image_readiness_observability || var.enable_alert_notifications
+    error_message = "Image readiness observability requires alert notifications."
+  }
+}
+
+variable "image_readiness_runbook_url" {
+  type    = string
+  default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/image-readiness-alerts.md"
+}
+
 variable "replica_lag_threshold_seconds" {
   description = "Replica lag warning threshold in seconds; not an RPO guarantee."
   type        = number

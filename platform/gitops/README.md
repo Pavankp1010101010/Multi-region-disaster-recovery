@@ -33,6 +33,8 @@ For changes to the application, chart, or application workflow on `main`, the re
 
 The digest takes precedence over the chart's tag. Replication, registry access, CI permissions, or a concurrent change to application source can prevent promotion; inspect the failed run rather than manually substituting an unverified image. The publishing role cannot modify Git or Kubernetes, and the promotion job cannot assume the AWS role. The release commit uses `GITHUB_TOKEN` and normally does not start another Actions run; the workflow validates the digest before writing it. Configure repository protections appropriate to your environment: direct changes to GitOps files outside this workflow can still cause Argo CD to deploy without these release checks.
 
+The optional **Recovery image readiness** workflow uses the same repository variables to check the currently promoted digest in recovery ECR every 15 minutes. To enable its metric and alarm, configure both Terraform environments as described in [infrastructure/README.md](../../infrastructure/README.md). A failed lookup publishes an unavailable value; failures before metric publication are detected as missing data by the alarm. GitHub schedule delays or outages can therefore alert even when the image exists. This workflow checks image metadata, not a full image pull or application start.
+
 ## Verifying
 
 ```powershell

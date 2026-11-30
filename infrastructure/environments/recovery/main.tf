@@ -160,3 +160,14 @@ module "s3_replication_observability" {
   runbook_url               = var.s3_replication_runbook_url
   latency_threshold_seconds = var.s3_replication_latency_threshold_seconds
 }
+
+module "image_readiness_observability" {
+  count  = var.enable_image_readiness_observability ? 1 : 0
+  source = "../../modules/image-readiness-observability"
+
+  project_name    = var.project_name
+  environment     = var.environment_role
+  repository_name = module.ecr_repository.repository_name
+  alert_topic_arn = module.alert_notifications[0].topic_arn
+  runbook_url     = var.image_readiness_runbook_url
+}

@@ -204,6 +204,16 @@ variable "manage_github_oidc_provider" {
   default     = false
 }
 
+variable "enable_image_readiness_metrics" {
+  description = "Allow the GitHub identity to publish recovery image readiness metrics."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_image_readiness_metrics || var.enable_github_actions_identity
+    error_message = "Image readiness metrics require the GitHub Actions identity."
+  }
+}
+
 variable "enable_alert_notifications" {
   description = "Create an encrypted SNS topic and email subscriptions for regional recovery alarms."
   type        = bool

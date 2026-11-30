@@ -32,6 +32,8 @@ github_branch                  = "main"
 # github_owner_id              = "<github-owner-id>"
 # github_repository_id         = "<github-repository-id>"
 manage_github_oidc_provider    = false
+# Enables a recovery-region CloudWatch metric for the scheduled image verifier.
+enable_image_readiness_metrics = false
 
 # Email subscriptions require confirmation and the KMS key adds cost.
 enable_alert_notifications = false

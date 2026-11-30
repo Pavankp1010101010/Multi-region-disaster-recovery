@@ -70,6 +70,12 @@ variable "recovery_repository_arn" {
   type = string
 }
 
+variable "enable_image_readiness_metrics" {
+  description = "Allow the repository workflow to publish image readiness metrics in the recovery region."
+  type        = bool
+  default     = false
+}
+
 data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
 
@@ -140,6 +146,24 @@ data "aws_iam_policy_document" "publisher" {
   statement {
     actions   = ["ecr:DescribeImages"]
     resources = [var.primary_repository_arn, var.recovery_repository_arn]
+  }
+
+  dynamic "statement" {
+    for_each = var.enable_image_readiness_metrics ? [1] : []
+    content {
+      actions   = ["cloudwatch:PutMetricData"]
+      resources = ["*"]
+      condition {
+        test     = "StringEquals"
+        variable = "cloudwatch:namespace"
+        values   = ["MultiRegionDR/ImageReadiness"]
+      }
+      condition {
+        test     = "StringEquals"
+        variable = "aws:RequestedRegion"
+        values   = [split(":", var.recovery_repository_arn)[3]]
+      }
+    }
   }
 }
 

@@ -96,14 +96,15 @@ module "github_actions_identity" {
   count  = var.enable_github_actions_identity ? 1 : 0
   source = "../../modules/github-actions-identity"
 
-  project_name            = var.project_name
-  github_repository       = var.github_repository
-  github_branch           = var.github_branch
-  github_owner_id         = var.github_owner_id
-  github_repository_id    = var.github_repository_id
-  manage_oidc_provider    = var.manage_github_oidc_provider
-  primary_repository_arn  = module.ecr_repository.repository_arn
-  recovery_repository_arn = "arn:${data.aws_partition.current.partition}:ecr:${var.ecr_replication_destination_region}:${data.aws_caller_identity.current.account_id}:repository/${module.ecr_repository.repository_name}"
+  project_name                   = var.project_name
+  github_repository              = var.github_repository
+  github_branch                  = var.github_branch
+  github_owner_id                = var.github_owner_id
+  github_repository_id           = var.github_repository_id
+  manage_oidc_provider           = var.manage_github_oidc_provider
+  primary_repository_arn         = module.ecr_repository.repository_arn
+  recovery_repository_arn        = "arn:${data.aws_partition.current.partition}:ecr:${var.ecr_replication_destination_region}:${data.aws_caller_identity.current.account_id}:repository/${module.ecr_repository.repository_name}"
+  enable_image_readiness_metrics = var.enable_image_readiness_metrics
 }
 
 # Reads the recovery environment's state to configure S3 cross-region
