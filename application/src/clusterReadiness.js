@@ -15,7 +15,8 @@ function deploymentReadiness(deployment) {
     status.observedGeneration >= deployment.metadata.generation &&
     (status.readyReplicas || 0) >= desired &&
     (status.availableReplicas || 0) >= desired &&
-    (status.updatedReplicas || 0) >= desired;
+    (status.updatedReplicas || 0) >= desired &&
+    status.replicas === status.updatedReplicas;
 }
 
 function requestKubernetes(path, token, ca) {

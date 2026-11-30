@@ -26,13 +26,14 @@ test('requires the current deployment generation and all desired replicas', () =
   const deployment = {
     metadata: { generation: 2 },
     spec: { replicas: 2 },
-    status: { observedGeneration: 2, readyReplicas: 2, updatedReplicas: 2, availableReplicas: 2 },
+    status: { observedGeneration: 2, replicas: 2, readyReplicas: 2, updatedReplicas: 2, availableReplicas: 2 },
   };
   expect(deploymentReadiness(deployment)).toBe(true);
   for (const field of ['readyReplicas', 'updatedReplicas', 'availableReplicas']) {
     expect(deploymentReadiness({ ...deployment, status: { ...deployment.status, [field]: 1 } })).toBe(false);
   }
   expect(deploymentReadiness({ ...deployment, status: { ...deployment.status, observedGeneration: 1 } })).toBe(false);
+  expect(deploymentReadiness({ ...deployment, status: { ...deployment.status, replicas: 3 } })).toBe(false);
   expect(deploymentReadiness({ ...deployment, spec: { replicas: 0 } })).toBe(false);
   expect(deploymentReadiness({ ...deployment, status: {} })).toBe(false);
 });

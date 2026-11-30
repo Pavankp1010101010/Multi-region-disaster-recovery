@@ -2,8 +2,9 @@
 
 The regional `NodesReady` alarm indicates at least one node is not Ready or
 the verifier stopped publishing. `DeploymentReady` indicates the configured
-application deployment has not observed its current generation or has fewer
-ready, available, or updated replicas than desired. Missing metrics breach
+application deployment has not observed its current generation, has fewer
+ready, available, or updated replicas than desired, or still has old replicas
+during a rollout. Missing metrics breach
 both alarms. A scheduling, image pull, Kubernetes API, IAM, or CloudWatch
 failure can therefore alert even when the workload is healthy.
 
