@@ -22,6 +22,12 @@ db_backup_retention_days = 7
 enable_ecr_replication              = true
 ecr_replication_destination_region  = "us-west-2"
 
+# Set to true only after the recovery environment's bucket already exists
+# (see infrastructure/README.md step 4).
+enable_s3_replication = false
+# recovery_state_bucket = "<state-bucket-name-from-bootstrap-output>"
+# recovery_state_region = "<state-bucket-region-from-bootstrap>"
+
 enable_budget_alert        = true
 budget_monthly_limit_usd   = "150"
 budget_notification_emails = ["you@example.com"]

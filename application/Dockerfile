@@ -24,6 +24,12 @@ COPY package.json ./
 COPY src ./src
 COPY db ./db
 
+# Remove the npm CLI (and its bundled dependencies) from the runtime image:
+# it is never invoked at runtime (the container only runs `node
+# src/server.js`), and its vendored dependencies otherwise show up in image
+# vulnerability scans despite being unreachable application attack surface.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 USER app
 
 EXPOSE 3000

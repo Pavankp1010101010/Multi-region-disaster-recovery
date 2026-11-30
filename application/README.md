@@ -14,14 +14,21 @@ A deliberately small Node.js/Express + PostgreSQL service used to exercise the M
 | `POST /api/items` | Create an item (database-backed write), body `{ "name": "..." }`. |
 | `POST /api/heartbeat` | Record a timestamped heartbeat row, body `{ "source": "..." }` (optional). |
 | `GET /api/heartbeat/latest` | Return the most recent heartbeat. |
+| `GET /api/files` | List objects in the configured S3 bucket (requires `S3_BUCKET_NAME`; `503` if unset). |
+| `POST /api/files` | Upload a file (multipart field `file`, max 5MB) to S3. |
+| `GET /api/files/:key` | Download a previously uploaded file by its key. |
 
 ### Why heartbeats?
 
 `dr_heartbeats` is a dedicated, deterministic, timestamped data stream (written either manually via the API or automatically by an optional background worker) used specifically to **measure RPO** during a recovery exercise: record the latest heartbeat timestamp from the primary just before/when a disaster is simulated, then compare it against the latest heartbeat visible in the promoted/restored recovery database. The gap between those two timestamps is the measured data loss.
 
+### Why object storage?
+
+The `/api/files` endpoints exercise the project's S3 cross-region replication path (`infrastructure/modules/s3-storage`) end-to-end, the same way `/api/items` exercises database replication — so object-data recovery isn't just configured infrastructure, it's a demonstrable capability. Authentication to S3 uses IRSA (IAM Roles for Service Accounts) exclusively; no AWS access keys are ever configured in the application.
+
 ## Running locally
 
-Requirements: Docker (and Docker Compose), or Node.js 20+ and a local PostgreSQL instance.
+Requirements: Docker (and Docker Compose), or Node.js 20+ and a local PostgreSQL instance. Object storage (`/api/files`) requires `S3_BUCKET_NAME` to be set and real AWS credentials available (e.g. via `aws configure` or IRSA in-cluster) — it is not required for the rest of the app to run locally.
 
 ### Option A — Docker Compose (recommended)
 
@@ -93,5 +100,7 @@ See [.env.example](.env.example) for the full list. Key variables:
 | `AUTO_MIGRATE` | When not explicitly `false`, the app applies the schema on startup. Set to `false` in environments where migrations should run as a separate, explicit step (e.g. a Kubernetes Job running `npm run migrate`). |
 | `SEED_DATA` | When `true`, deterministic sample items are inserted if not already present. |
 | `ENABLE_HEARTBEAT` / `HEARTBEAT_INTERVAL_MS` | Enable/configure the optional background heartbeat writer. |
+| `S3_BUCKET_NAME` | Enables `/api/files` when set. No credentials are configured alongside it — the AWS SDK's default credential provider chain picks up IRSA credentials automatically in-cluster. |
+| `AWS_REGION` | Region of the S3 bucket. |
 
 No real secrets are required to run this application locally; `.env` itself is gitignored and must never be committed.

@@ -5,6 +5,7 @@ const healthRoutes = require('./routes/health');
 const itemsRoutes = require('./routes/items');
 const metaRoutes = require('./routes/meta');
 const heartbeatRoutes = require('./routes/heartbeat');
+const filesRoutes = require('./routes/files');
 
 function createApp() {
     const app = express();
@@ -16,6 +17,7 @@ function createApp() {
     app.use('/api', itemsRoutes);
     app.use('/api', metaRoutes);
     app.use('/api', heartbeatRoutes);
+    app.use('/api', filesRoutes);
 
     // 404 handler
     app.use((req, res) => {

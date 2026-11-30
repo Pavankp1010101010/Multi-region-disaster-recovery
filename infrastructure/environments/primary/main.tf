@@ -90,6 +90,36 @@ resource "aws_ecr_replication_configuration" "this" {
 
 data "aws_caller_identity" "current" {}
 
+# Reads the recovery environment's state to configure S3 cross-region
+# replication, once the recovery bucket already exists. Only read when
+# enable_s3_replication is true, to avoid a hard apply-order dependency on
+# a first-time deployment (apply primary -> recovery -> primary again with
+# this enabled).
+data "terraform_remote_state" "recovery" {
+  count   = var.enable_s3_replication ? 1 : 0
+  backend = "s3"
+  config = {
+    bucket = var.recovery_state_bucket
+    key    = var.recovery_state_key
+    region = var.recovery_state_region
+  }
+}
+
+module "s3_storage" {
+  source = "../../modules/s3-storage"
+
+  project_name                        = var.project_name
+  environment                         = var.environment_role
+  is_replication_source               = var.enable_s3_replication
+  replication_destination_bucket_arn  = var.enable_s3_replication ? data.terraform_remote_state.recovery[0].outputs.s3_bucket_arn : null
+  replication_destination_kms_key_arn = var.enable_s3_replication ? data.terraform_remote_state.recovery[0].outputs.s3_kms_key_arn : null
+  create_app_access_role              = true
+  oidc_provider_arn                   = module.eks_cluster.oidc_provider_arn
+  oidc_provider_url                   = module.eks_cluster.oidc_provider_url
+  app_namespace                       = "default"
+  app_service_account_name            = "dr-demo-app-dr-demo-app"
+}
+
 # Account-wide budget alert. AWS Budgets is a global service reachable via
 # the us-east-1 endpoint regardless of which region incurs the cost, so this
 # is applied once here (primary) rather than duplicated per environment.

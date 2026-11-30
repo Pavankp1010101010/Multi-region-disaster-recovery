@@ -65,3 +65,19 @@ output "db_instance_endpoint" {
 output "db_secret_arn" {
   value = module.rds.secret_arn
 }
+
+output "s3_bucket_name" {
+  value = module.s3_storage.bucket_name
+}
+
+output "s3_bucket_arn" {
+  value = module.s3_storage.bucket_arn
+}
+
+output "s3_kms_key_arn" {
+  value = module.s3_storage.kms_key_arn
+}
+
+output "s3_app_access_role_arn" {
+  value = module.s3_storage.app_access_role_arn
+}

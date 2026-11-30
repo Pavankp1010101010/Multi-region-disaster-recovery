@@ -4,7 +4,7 @@
 
 image:
   repository: "<recovery-account-id>.dkr.ecr.<recovery-region>.amazonaws.com/dr-demo-app"
-  tag: "v2"
+  tag: "v3"
 
 region:
   name: "recovery"
@@ -43,6 +43,15 @@ bundledPostgres:
 # platform/README.md.
 externalDatabase:
   secretName: "dr-demo-db-credentials"
+
+# Replace with this environment's s3_bucket_name / s3_app_access_role_arn
+# Terraform outputs (see platform/README.md "Connecting the app to S3").
+# Points at the recovery region's own bucket (the replication destination) —
+# the app reads/writes locally in whichever region it's running.
+s3:
+  bucketName: "<recovery-s3-bucket-name>"
+  region: "<recovery-region>"
+  appAccessRoleArn: "<recovery-s3-app-access-role-arn>"
 
 ingress:
   enabled: true

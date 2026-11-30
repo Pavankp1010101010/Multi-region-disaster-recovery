@@ -151,3 +151,27 @@ variable "ecr_replication_destination_region" {
   type        = string
   default     = "us-west-2"
 }
+
+variable "enable_s3_replication" {
+  description = "Whether to configure S3 cross-region replication to the recovery region. Requires the recovery environment's bucket to already exist, so this is typically false on a first-time apply and flipped to true afterward (apply primary -> recovery -> primary again)."
+  type        = bool
+  default     = false
+}
+
+variable "recovery_state_bucket" {
+  description = "Name of the S3 bucket holding the recovery environment's Terraform state. Required when enable_s3_replication is true."
+  type        = string
+  default     = ""
+}
+
+variable "recovery_state_key" {
+  description = "Object key for the recovery environment's state file within the shared state bucket."
+  type        = string
+  default     = "recovery/foundation.tfstate"
+}
+
+variable "recovery_state_region" {
+  description = "Region of the shared state bucket itself (where bootstrap/state-backend was applied)."
+  type        = string
+  default     = "us-east-1"
+}

@@ -13,3 +13,7 @@ data:
   # trivy:ignore:KSV-01010 plain integer (milliseconds), not a secret - false positive on the key name
   HEARTBEAT_INTERVAL_MS: {{ .Values.app.heartbeatIntervalMs | quote }}
   DB_SSL: {{ .Values.dbSsl | quote }}
+  {{- if .Values.s3.bucketName }}
+  S3_BUCKET_NAME: {{ .Values.s3.bucketName | quote }}
+  AWS_REGION: {{ .Values.s3.region | quote }}
+  {{- end }}

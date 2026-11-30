@@ -71,3 +71,14 @@ externalDatabase:
   secretName: ""
 
 dbSsl: "true"
+
+# Optional S3 object storage (infrastructure/modules/s3-storage). When
+# bucketName is unset, /api/files returns 503 rather than erroring, so the
+# chart works with or without object storage configured.
+s3:
+  bucketName: ""
+  region: ""
+  # IRSA role ARN (s3_app_access_role_arn output) to annotate the pod's
+  # service account with, granting it IAM permission to read/write the
+  # bucket without static credentials.
+  appAccessRoleArn: ""

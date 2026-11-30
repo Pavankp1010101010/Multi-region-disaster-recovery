@@ -7,5 +7,5 @@ description: >
   itself, with health/readiness probes, resource limits, a PodDisruptionBudget,
   and a safe (zero-downtime) rolling update strategy.
 type: application
-version: 0.1.1
-appVersion: "v2"
+version: 0.1.2
+appVersion: "v3"

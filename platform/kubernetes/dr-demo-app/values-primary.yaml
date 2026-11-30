@@ -4,7 +4,7 @@
 
 image:
   repository: "<primary-account-id>.dkr.ecr.<primary-region>.amazonaws.com/dr-demo-app"
-  tag: "v2"
+  tag: "v3"
 
 region:
   name: "primary"
@@ -25,6 +25,13 @@ bundledPostgres:
 # db_secret_arn output (see platform/README.md "Connecting the app to RDS").
 externalDatabase:
   secretName: "dr-demo-db-credentials"
+
+# Replace with this environment's s3_bucket_name / s3_app_access_role_arn
+# Terraform outputs (see platform/README.md "Connecting the app to S3").
+s3:
+  bucketName: "<primary-s3-bucket-name>"
+  region: "<primary-region>"
+  appAccessRoleArn: "<primary-s3-app-access-role-arn>"
 
 ingress:
   enabled: true

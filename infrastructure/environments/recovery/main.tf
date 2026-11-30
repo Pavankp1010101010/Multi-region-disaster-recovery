@@ -83,3 +83,16 @@ module "rds" {
   is_replica           = true
   replicate_source_db  = data.terraform_remote_state.primary.outputs.db_instance_arn
 }
+
+module "s3_storage" {
+  source = "../../modules/s3-storage"
+
+  project_name             = var.project_name
+  environment              = var.environment_role
+  is_replication_source    = false
+  create_app_access_role   = true
+  oidc_provider_arn        = module.eks_cluster.oidc_provider_arn
+  oidc_provider_url        = module.eks_cluster.oidc_provider_url
+  app_namespace            = "default"
+  app_service_account_name = "dr-demo-app-dr-demo-app"
+}

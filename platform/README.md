@@ -69,7 +69,11 @@ kubectl --context recovery create secret generic dr-demo-db-credentials `
   --from-literal=password=$($secret.password)
 ```
 
-### 4. Deploy the application via Argo CD
+### 4. Connecting the app to S3 (optional object storage)
+
+Set `s3.bucketName`, `s3.region`, and `s3.appAccessRoleArn` in each environment's values file (or override at apply time) from that environment's `s3_bucket_name`/`s3_app_access_role_arn` Terraform outputs. No Kubernetes Secret is needed here — the application authenticates to S3 purely via IRSA (the service account's annotated IAM role), never static credentials. If left unset, `/api/files` responds `503` rather than erroring.
+
+### 5. Deploy the application via Argo CD
 
 Apply the `Application` manifest for this cluster from [platform/gitops/](../gitops/README.md) — Argo CD then pulls the Helm chart from this repository and keeps the cluster in sync automatically.
 

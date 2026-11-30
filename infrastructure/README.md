@@ -1,6 +1,6 @@
 # Infrastructure (Terraform)
 
-Terraform code for this project's regional infrastructure: networking (VPC/subnets/NAT), IAM roles, EKS clusters, ECR repositories with cross-region replication, RDS PostgreSQL (primary + cross-region read replica), the remote state backend, and an account-wide budget alert.
+Terraform code for this project's regional infrastructure: networking (VPC/subnets/NAT), IAM roles, EKS clusters, ECR repositories with cross-region replication, RDS PostgreSQL (primary + cross-region read replica), S3 object storage with cross-region replication, the remote state backend, and an account-wide budget alert.
 
 ## Layout
 
@@ -14,9 +14,10 @@ infrastructure/
 │   ├── eks-cluster/        # EKS cluster + managed node group + IRSA plumbing
 │   ├── ecr-repository/     # Container image repository
 │   ├── rds-postgres/       # RDS PostgreSQL primary or cross-region read replica
+│   ├── s3-storage/         # Versioned, encrypted S3 bucket with optional cross-region replication and app IRSA access
 │   └── budget-alert/       # AWS Budgets cost notification
 └── environments/
-    ├── primary/             # Primary region root module (all of the above except rds-postgres replica mode)
+    ├── primary/             # Primary region root module (all of the above except rds-postgres/s3-storage replica/destination mode)
     └── recovery/            # Recovery region root module (reads primary's state to wire up the read replica)
 ```
 
@@ -55,6 +56,8 @@ infrastructure/
    terraform plan
    terraform apply
    ```
+
+4. **(Optional) Enable S3 cross-region replication.** Recovery's bucket must exist first (step 3), so this is a second pass on primary: set `enable_s3_replication = true` and `recovery_state_bucket`/`recovery_state_region` in primary's `terraform.tfvars`, then `terraform apply` primary again. Leaving `enable_s3_replication = false` (the default) still creates both buckets — only the cross-region replication rule itself is deferred.
 
 Every `*.tfvars`, `backend.hcl`, and `.terraform/` directory is gitignored — only the `.example` templates are committed, so this project stays generic and safe to fork into any AWS account.
 

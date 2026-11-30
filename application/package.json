@@ -14,7 +14,9 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1181.0",
     "express": "^4.21.0",
+    "multer": "^2.5.0",
     "pg": "^8.13.0"
   },
   "devDependencies": {
