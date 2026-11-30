@@ -24,6 +24,12 @@ db_replicated_backup_retention_days = 7
 enable_alert_notifications = false
 alert_notification_emails = ["you@example.com"]
 
+# Enable after the ingress and target group are created.
+enable_service_observability = false
+service_load_balancer_name   = ""
+service_target_group_name    = ""
+# service_alert_runbook_url = "https://example.com/your-service-runbook"
+
 # Requires alert notifications above. Tune the threshold and runbook URL for your deployment.
 enable_replica_observability  = false
 replica_lag_threshold_seconds = 300

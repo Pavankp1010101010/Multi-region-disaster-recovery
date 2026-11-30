@@ -179,3 +179,40 @@ variable "replica_alert_runbook_url" {
   type        = string
   default     = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/replica-alerts.md"
 }
+
+variable "enable_service_observability" {
+  description = "Monitor the deployed service ALB; requires alert notifications and existing load balancer resources."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_service_observability || (var.enable_alert_notifications && var.service_load_balancer_name != "" && var.service_target_group_name != "")
+    error_message = "Service observability requires alert notifications and load balancer and target group names."
+  }
+}
+
+variable "service_load_balancer_name" {
+  type    = string
+  default = ""
+}
+
+variable "service_target_group_name" {
+  type    = string
+  default = ""
+}
+
+variable "service_alert_runbook_url" {
+  type    = string
+  default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/service-alerts.md"
+}
+
+variable "service_error_threshold" {
+  description = "Five-minute ALB and target 5xx count that triggers an alert."
+  type        = number
+  default     = 5
+}
+
+variable "service_latency_threshold_seconds" {
+  description = "Target response time p95 alert threshold in seconds."
+  type        = number
+  default     = 2
+}

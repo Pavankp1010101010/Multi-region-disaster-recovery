@@ -37,6 +37,12 @@ manage_github_oidc_provider    = false
 enable_alert_notifications = false
 alert_notification_emails = ["you@example.com"]
 
+# Enable after the ingress and target group are created.
+enable_service_observability = false
+service_load_balancer_name   = ""
+service_target_group_name    = ""
+# service_alert_runbook_url = "https://example.com/your-service-runbook"
+
 # Set to true only after the recovery environment's bucket already exists
 # (see infrastructure/README.md step 4).
 enable_s3_replication = false

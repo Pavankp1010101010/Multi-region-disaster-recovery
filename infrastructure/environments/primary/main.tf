@@ -156,3 +156,17 @@ module "alert_notifications" {
   environment         = var.environment_role
   notification_emails = var.alert_notification_emails
 }
+
+module "service_observability" {
+  count  = var.enable_service_observability ? 1 : 0
+  source = "../../modules/service-observability"
+
+  project_name              = var.project_name
+  environment               = var.environment_role
+  load_balancer_name        = var.service_load_balancer_name
+  target_group_name         = var.service_target_group_name
+  alert_topic_arn           = module.alert_notifications[0].topic_arn
+  runbook_url               = var.service_alert_runbook_url
+  error_threshold           = var.service_error_threshold
+  latency_threshold_seconds = var.service_latency_threshold_seconds
+}

@@ -60,6 +60,13 @@ jobs:
           terraform init -backend=false
           terraform test
 
+      - name: Test service alarm configuration
+        if: matrix.working_directory == 'infrastructure/environments/primary'
+        working-directory: infrastructure/modules/service-observability
+        run: |
+          terraform init -backend=false
+          terraform test
+
   security-scan:
     name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest
