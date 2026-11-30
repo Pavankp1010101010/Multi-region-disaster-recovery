@@ -25,6 +25,11 @@ variable "target_group_name" {
   type = string
 }
 
+variable "node_autoscaling_group_name" {
+  description = "Auto Scaling group backing the EKS managed node group."
+  type        = string
+}
+
 variable "alert_topic_arn" {
   type = string
 }
@@ -154,6 +159,46 @@ resource "aws_cloudwatch_metric_alarm" "latency" {
   alarm_actions       = [var.alert_topic_arn]
 }
 
+resource "aws_cloudwatch_metric_alarm" "node_capacity" {
+  alarm_name          = "${local.prefix}-node-capacity"
+  alarm_description   = "Node group in-service capacity is below desired capacity or metrics are missing. Runbook: ${var.runbook_url}"
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = 0
+  evaluation_periods  = 5
+  datapoints_to_alarm = 5
+  treat_missing_data  = "breaching"
+  alarm_actions       = [var.alert_topic_arn]
+
+  metric_query {
+    id          = "shortfall"
+    expression  = "IF(FILL(desired, -1) < 0, 1, IF(FILL(inservice, -1) < 0, 1, IF(desired > inservice, 1, 0)))"
+    label       = "Node capacity shortfall"
+    return_data = true
+  }
+
+  metric_query {
+    id = "desired"
+    metric {
+      namespace   = "AWS/AutoScaling"
+      metric_name = "GroupDesiredCapacity"
+      dimensions  = { AutoScalingGroupName = var.node_autoscaling_group_name }
+      period      = 60
+      stat        = "Average"
+    }
+  }
+
+  metric_query {
+    id = "inservice"
+    metric {
+      namespace   = "AWS/AutoScaling"
+      metric_name = "GroupInServiceInstances"
+      dimensions  = { AutoScalingGroupName = var.node_autoscaling_group_name }
+      period      = 60
+      stat        = "Average"
+    }
+  }
+}
+
 resource "aws_cloudwatch_dashboard" "service" {
   dashboard_name = local.prefix
   dashboard_body = jsonencode({
@@ -196,6 +241,19 @@ resource "aws_cloudwatch_dashboard" "service" {
           period  = 300
           stat    = "p95"
           metrics = [["AWS/ApplicationELB", "TargetResponseTime", "LoadBalancer", local.dimensions.LoadBalancer, "TargetGroup", local.dimensions.TargetGroup]]
+        }
+      },
+      {
+        type = "metric", x = 12, y = 8, width = 12, height = 6
+        properties = {
+          title  = "Node group desired and in-service instances"
+          region = data.aws_region.current.name
+          period = 60
+          stat   = "Average"
+          metrics = [
+            ["AWS/AutoScaling", "GroupDesiredCapacity", "AutoScalingGroupName", var.node_autoscaling_group_name],
+            [".", "GroupInServiceInstances", ".", "."]
+          ]
         }
       }
     ]

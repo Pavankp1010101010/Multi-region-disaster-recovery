@@ -34,3 +34,8 @@ service_target_group_name    = ""
 enable_replica_observability  = false
 replica_lag_threshold_seconds = 300
 # replica_alert_runbook_url = "https://example.com/your-replica-runbook"
+
+# Enable S3 replication metrics in the primary environment first.
+enable_s3_replication_observability = false
+s3_replication_latency_threshold_seconds = 300
+# s3_replication_runbook_url = "https://example.com/your-s3-replication-runbook"

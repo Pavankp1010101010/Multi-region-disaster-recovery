@@ -29,6 +29,12 @@ variable "is_replication_source" {
   default     = false
 }
 
+variable "enable_replication_metrics" {
+  description = "Publish S3 replication metrics using a V2 rule with delete-marker replication enabled; incurs custom metric charges."
+  type        = bool
+  default     = false
+}
+
 variable "replication_destination_bucket_arn" {
   description = "ARN of the destination bucket to replicate into. Required when is_replication_source is true."
   type        = string

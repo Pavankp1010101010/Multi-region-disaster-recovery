@@ -149,8 +149,21 @@ resource "aws_s3_bucket_replication_configuration" "this" {
   depends_on = [aws_s3_bucket_versioning.this]
 
   rule {
-    id     = "replicate-all-objects"
-    status = "Enabled"
+    id       = "replicate-all-objects"
+    status   = "Enabled"
+    priority = var.enable_replication_metrics ? 1 : null
+
+    dynamic "filter" {
+      for_each = var.enable_replication_metrics ? [1] : []
+      content {}
+    }
+
+    dynamic "delete_marker_replication" {
+      for_each = var.enable_replication_metrics ? [1] : []
+      content {
+        status = "Enabled"
+      }
+    }
 
     destination {
       bucket        = var.replication_destination_bucket_arn
@@ -158,6 +171,13 @@ resource "aws_s3_bucket_replication_configuration" "this" {
 
       encryption_configuration {
         replica_kms_key_id = var.replication_destination_kms_key_arn
+      }
+
+      dynamic "metrics" {
+        for_each = var.enable_replication_metrics ? [1] : []
+        content {
+          status = "Enabled"
+        }
       }
     }
 

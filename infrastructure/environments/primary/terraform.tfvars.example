@@ -46,6 +46,10 @@ service_target_group_name    = ""
 # Set to true only after the recovery environment's bucket already exists
 # (see infrastructure/README.md step 4).
 enable_s3_replication = false
+# Enables per-rule CloudWatch custom metrics without S3 Replication Time Control.
+enable_s3_replication_metrics = false
+enable_s3_replication_observability = false
+# s3_replication_runbook_url = "https://example.com/your-s3-replication-runbook"
 # recovery_state_bucket = "<state-bucket-name-from-bootstrap-output>"
 # recovery_state_region = "<state-bucket-region-from-bootstrap>"
 

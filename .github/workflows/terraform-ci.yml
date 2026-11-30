@@ -67,6 +67,20 @@ jobs:
           terraform init -backend=false
           terraform test
 
+      - name: Test object replication configuration
+        if: matrix.working_directory == 'infrastructure/environments/primary'
+        working-directory: infrastructure/modules/s3-storage
+        run: |
+          terraform init -backend=false
+          terraform test
+
+      - name: Test replication alarm configuration
+        if: matrix.working_directory == 'infrastructure/environments/recovery'
+        working-directory: infrastructure/modules/s3-replication-observability
+        run: |
+          terraform init -backend=false
+          terraform test
+
   security-scan:
     name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest

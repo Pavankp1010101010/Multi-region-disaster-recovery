@@ -259,6 +259,32 @@ variable "enable_s3_replication" {
   default     = false
 }
 
+variable "enable_s3_replication_metrics" {
+  description = "Publish S3 replication metrics; requires replication and incurs custom metric charges."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_s3_replication_metrics || var.enable_s3_replication
+    error_message = "S3 replication metrics require S3 replication."
+  }
+}
+
+variable "enable_s3_replication_observability" {
+  description = "Create source-region S3 replication failure monitoring."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_s3_replication_observability || (var.enable_s3_replication_metrics && var.enable_alert_notifications)
+    error_message = "S3 replication observability requires replication metrics and alert notifications."
+  }
+}
+
+variable "s3_replication_runbook_url" {
+  type    = string
+  default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/s3-replication-alerts.md"
+}
+
 variable "recovery_state_bucket" {
   description = "Name of the S3 bucket holding the recovery environment's Terraform state. Required when enable_s3_replication is true."
   type        = string

@@ -26,6 +26,11 @@ output "node_group_name" {
   value = aws_eks_node_group.default.node_group_name
 }
 
+output "node_group_autoscaling_group_name" {
+  description = "Auto Scaling group backing the managed node group."
+  value       = aws_eks_node_group.default.resources[0].autoscaling_groups[0].name
+}
+
 output "lb_controller_role_arn" {
   description = "IRSA role ARN to annotate the aws-load-balancer-controller service account with."
   value       = aws_iam_role.lb_controller.arn

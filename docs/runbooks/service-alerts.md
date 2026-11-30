@@ -18,7 +18,12 @@ capacity or recovery workflow is ready.
 3. For latency, inspect response-time p95 alongside request volume and backend
    health. With no requests, latency and error metrics can be absent, so their
    alarms do not establish service health.
-4. Restore the service where safe, confirm alarm and application health, and
+4. For a node capacity alarm, compare the managed node group's Auto Scaling
+   desired and in-service instance counts, health issues and recent scaling
+   events. Confirm Auto Scaling group metrics are enabled; absent metrics also
+   trigger this alarm. Auto Scaling in-service status does not establish that
+   Kubernetes nodes are Ready or that application pods are ready.
+5. Restore the service where safe, confirm alarm and application health, and
    escalate persistent failures. Do not automatically switch traffic or
    promote the database based solely on these alarms.
 

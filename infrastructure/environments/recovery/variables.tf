@@ -168,6 +168,27 @@ variable "enable_replica_observability" {
   }
 }
 
+variable "enable_s3_replication_observability" {
+  description = "Create destination-region S3 replication latency monitoring; enable metrics at the source first."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_s3_replication_observability || var.enable_alert_notifications
+    error_message = "S3 replication observability requires alert notifications."
+  }
+}
+
+variable "s3_replication_runbook_url" {
+  type    = string
+  default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/s3-replication-alerts.md"
+}
+
+variable "s3_replication_latency_threshold_seconds" {
+  description = "S3 replication latency warning threshold, not an RPO guarantee."
+  type        = number
+  default     = 300
+}
+
 variable "replica_lag_threshold_seconds" {
   description = "Replica lag warning threshold in seconds; not an RPO guarantee."
   type        = number

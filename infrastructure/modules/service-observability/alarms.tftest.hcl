@@ -19,12 +19,13 @@ mock_provider "aws" {
 }
 
 variables {
-  project_name       = "example"
-  environment        = "primary"
-  load_balancer_name = "example-lb"
-  target_group_name  = "example-targets"
-  alert_topic_arn    = "arn:aws:sns:us-east-1:123456789012:example-primary-alerts"
-  runbook_url        = "https://example.com/runbook"
+  project_name                = "example"
+  environment                 = "primary"
+  load_balancer_name          = "example-lb"
+  target_group_name           = "example-targets"
+  node_autoscaling_group_name = "example-node-group"
+  alert_topic_arn             = "arn:aws:sns:us-east-1:123456789012:example-primary-alerts"
+  runbook_url                 = "https://example.com/runbook"
 }
 
 run "alarm_configuration" {
@@ -46,13 +47,23 @@ run "alarm_configuration" {
   }
 
   assert {
-    condition     = alltrue([for alarm in [aws_cloudwatch_metric_alarm.healthy_targets, aws_cloudwatch_metric_alarm.server_errors, aws_cloudwatch_metric_alarm.latency] : contains(alarm.alarm_actions, var.alert_topic_arn) && strcontains(alarm.alarm_description, var.runbook_url)])
+    condition     = alltrue([for alarm in [aws_cloudwatch_metric_alarm.healthy_targets, aws_cloudwatch_metric_alarm.server_errors, aws_cloudwatch_metric_alarm.latency, aws_cloudwatch_metric_alarm.node_capacity] : contains(alarm.alarm_actions, var.alert_topic_arn) && strcontains(alarm.alarm_description, var.runbook_url)])
     error_message = "Every service alarm must include the alert topic and runbook."
   }
 
   assert {
-    condition     = length(jsondecode(aws_cloudwatch_dashboard.service.dashboard_body).widgets) == 4
+    condition     = length(jsondecode(aws_cloudwatch_dashboard.service.dashboard_body).widgets) == 5
     error_message = "The service dashboard must include health, errors, request and latency widgets."
+  }
+
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.node_capacity.treat_missing_data == "breaching" && aws_cloudwatch_metric_alarm.node_capacity.evaluation_periods == 5 && length(aws_cloudwatch_metric_alarm.node_capacity.metric_query) == 3
+    error_message = "The node capacity alarm must detect sustained shortfall or missing metrics."
+  }
+
+  assert {
+    condition     = one([for query in aws_cloudwatch_metric_alarm.node_capacity.metric_query : query.expression if query.id == "shortfall"]) == "IF(FILL(desired, -1) < 0, 1, IF(FILL(inservice, -1) < 0, 1, IF(desired > inservice, 1, 0)))"
+    error_message = "Missing individual node-capacity series must be detected instead of treated as zero."
   }
 
   assert {

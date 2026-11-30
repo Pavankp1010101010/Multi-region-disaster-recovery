@@ -127,6 +127,7 @@ module "s3_storage" {
   project_name                        = var.project_name
   environment                         = var.environment_role
   is_replication_source               = var.enable_s3_replication
+  enable_replication_metrics          = var.enable_s3_replication_metrics
   replication_destination_bucket_arn  = var.enable_s3_replication ? data.terraform_remote_state.recovery[0].outputs.s3_bucket_arn : null
   replication_destination_kms_key_arn = var.enable_s3_replication ? data.terraform_remote_state.recovery[0].outputs.s3_kms_key_arn : null
   create_app_access_role              = true
@@ -161,12 +162,26 @@ module "service_observability" {
   count  = var.enable_service_observability ? 1 : 0
   source = "../../modules/service-observability"
 
-  project_name              = var.project_name
-  environment               = var.environment_role
-  load_balancer_name        = var.service_load_balancer_name
-  target_group_name         = var.service_target_group_name
-  alert_topic_arn           = module.alert_notifications[0].topic_arn
-  runbook_url               = var.service_alert_runbook_url
-  error_threshold           = var.service_error_threshold
-  latency_threshold_seconds = var.service_latency_threshold_seconds
+  project_name                = var.project_name
+  environment                 = var.environment_role
+  load_balancer_name          = var.service_load_balancer_name
+  target_group_name           = var.service_target_group_name
+  node_autoscaling_group_name = module.eks_cluster.node_group_autoscaling_group_name
+  alert_topic_arn             = module.alert_notifications[0].topic_arn
+  runbook_url                 = var.service_alert_runbook_url
+  error_threshold             = var.service_error_threshold
+  latency_threshold_seconds   = var.service_latency_threshold_seconds
+}
+
+module "s3_replication_observability" {
+  count  = var.enable_s3_replication_observability ? 1 : 0
+  source = "../../modules/s3-replication-observability"
+
+  project_name       = var.project_name
+  environment        = var.environment_role
+  source_bucket      = module.s3_storage.bucket_name
+  destination_bucket = data.terraform_remote_state.recovery[0].outputs.s3_bucket_name
+  source_region      = true
+  alert_topic_arn    = module.alert_notifications[0].topic_arn
+  runbook_url        = var.s3_replication_runbook_url
 }
