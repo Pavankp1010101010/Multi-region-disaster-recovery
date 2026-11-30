@@ -44,6 +44,9 @@ variables {
   recovery_client_security_group_id = "sg-recovery-client"
   recovery_kms_key_arn              = "arn:aws:kms:us-west-2:123456789012:key/example"
   backup_retention_days             = 7
+  fence_source_access               = false
+  promote_recovery                  = false
+  deletion_protection               = true
 }
 
 run "isolated_defaults" {

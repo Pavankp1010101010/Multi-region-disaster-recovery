@@ -1,0 +1,14 @@
+project_name             = "my-dr-project"
+aws_region               = "us-east-1"
+failback_name            = "failback-example"
+snapshot_identifier      = "<encrypted-manual-recovery-snapshot-copied-to-this-region>"
+recovery_snapshot_arn    = "<source-recovery-snapshot-arn>"
+vpc_id                   = "<primary-vpc-id>"
+db_subnet_group_name     = "<primary-db-subnet-group>"
+client_security_group_id = "<primary-client-security-group>"
+instance_class           = "db.t3.micro"
+backup_retention_days    = 7
+
+# Explicitly enable only after reviewing the restored database and its clients.
+allow_client_access = false
+deletion_protection = true

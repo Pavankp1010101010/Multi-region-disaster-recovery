@@ -12,6 +12,8 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 Stages 0–5 have been deployed and tested, including cross-region data replication and an independent recovery-region database restore whose test items matched the replica. Stage 6 has demonstrated a CI-tested, scanned image release through repository-scoped OIDC, cross-region digest verification, and automatic GitOps rollout to both regions. **Accepted Stage 6 exception:** direct pushes remain enabled, so GitOps changes can bypass CI despite the plan's repository-wide security checkpoint. Stage 7 observability has been deployed and verified as described in the [monitoring evidence](docs/validation/stage-7-observability.md), with documented gaps: the S3 failure alarm had insufficient data, and no real S3 replication failure was induced. A complete regional-outage exercise and measured RTO/RPO remain outstanding; these observations are not a current health check.
 
+Stage 8 is paused pending exercise approval. An isolated rehearsal replica was promoted after a controlled marker and source fence, but post-promotion application writes, recovery timing and failback have not been verified. The private exercise cannot demonstrate public endpoint routing or DNS failover. New failback and operator-helper implementations are awaiting validation.
+
 ## Start here
 
 1. Read [PROJECT_PLAN.md](./PROJECT_PLAN.md) for the full objective, staged checkpoints, and safety guidance.
@@ -20,7 +22,8 @@ Stages 0–5 have been deployed and tested, including cross-region data replicat
 4. Run the [demo application](application/README.md) locally and its tests.
 5. See [infrastructure/](infrastructure/README.md) for the Terraform networking/IAM/state-backend foundations.
 6. See [platform/](platform/README.md) for the EKS Kubernetes/Helm/Argo CD GitOps deployment.
-7. Use the README and plan as the handoff context when continuing in a new session.
+7. Review the unverified [isolated recovery rehearsal](docs/runbooks/isolated-recovery.md) and [failback restore](infrastructure/environments/failback/README.md) before planning an exercise.
+8. Use the README and plan as the handoff context when continuing in a new session.
 
 ## Project outcome
 

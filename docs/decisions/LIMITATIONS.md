@@ -18,9 +18,10 @@ This project is portfolio/demonstration-scale. Being explicit about its limitati
 - A future health-check-driven failover would trade false-positive risk
   against false-negative risk. The existing health checks are monitoring
   only and do not control traffic.
-- The current exercise uses operator-selected regional endpoints, not a stable
-  DNS name or failover routing. DNS switching, client caching and automatic
-  failback prevention remain unimplemented and unverified.
+- The current exercise uses private Kubernetes port-forwards, not public
+  endpoint switching, a stable DNS name or failover routing. Public recovery,
+  DNS switching, client caching and automatic failback prevention remain
+  unverified.
 
 ## Data protection boundaries
 

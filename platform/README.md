@@ -45,9 +45,24 @@ Verify: `kubectl --context <primary|recovery> -n argocd get pods`
 
 ### 3. Connecting the app to RDS
 
-Both environments' Helm values point at RDS (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). Never commit secret values or pass passwords in command-line arguments. A safe primary provisioning procedure remains to be implemented.
+Both environments' Helm values point at RDS (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). Never commit secret values or pass passwords in command-line arguments.
 
-For an isolated database exercise, [values-rehearsal.yaml](kubernetes/dr-demo-app/values-rehearsal.yaml) defines a separate, private Helm fixture: no ingress, S3 access, automatic migrations, seed writes, or heartbeat worker. Supply the regional image repository and a separately created `dr-rehearsal-db-credentials` Secret, and deploy it in its own namespace rather than changing the Argo-managed applications. It is a fixture, not a complete or verified failover runbook; exposing it publicly or switching live traffic requires additional controls and review.
+With an authorized AWS identity and Kubernetes context, create the primary
+Secret directly from its regional Secrets Manager connection secret:
+
+```powershell
+.\platform\scripts\create-primary-db-secret.ps1 `
+  -Region <primary-region> `
+  -Context <primary-context> `
+  -ConnectionSecretName <primary-connection-secret-name>
+```
+
+The script sends Secret values to Kubernetes over stdin instead of passing
+them as arguments or writing a file. It refuses to overwrite an existing
+Secret; replacement and rollout require a separately reviewed procedure.
+The script is implemented but has not yet been exercised in this project.
+
+For an isolated database exercise, [values-rehearsal.yaml](kubernetes/dr-demo-app/values-rehearsal.yaml) defines a separate, private Helm fixture: no ingress, S3 access, automatic migrations, seed writes, or heartbeat worker. The [rehearsal runbook](../docs/runbooks/isolated-recovery.md) describes the separate Secret and observation helpers. Deploy in its own namespace rather than changing the Argo-managed applications. The complete procedure remains unverified; exposing it publicly or switching live traffic requires additional controls and review.
 
 For recovery, first configure `db_secret_replica_region` in the primary Terraform environment and verify the replica is `InSync`. The replicated primary connection secret contains the password **and primary endpoint**; the separate recovery connection secret supplies the recovery endpoint. With an authorized AWS identity and Kubernetes context, create a new recovery Secret using only recovery-region Secrets Manager calls:
 

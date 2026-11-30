@@ -1,0 +1,4 @@
+bucket       = "<existing-terraform-state-bucket>"
+key          = "failback/<unique-exercise-name>.tfstate"
+region       = "<state-bucket-region>"
+use_lockfile = true

@@ -41,8 +41,8 @@ production backup strategy. A budget notification is not a spending cap.
    database security groups:
 
    ```powershell
-   terraform init -backend-config=backend.hcl
-   terraform plan -out=rehearsal.tfplan
+   terraform init '-backend-config=backend.hcl'
+   terraform plan '-out=rehearsal.tfplan'
    terraform show rehearsal.tfplan
    terraform apply rehearsal.tfplan
    ```

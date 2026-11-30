@@ -18,7 +18,13 @@ Failback is **always a separate, deliberate, manually-initiated procedure**, nev
 
 ## Consequences
 
-- **Prevents data divergence/loss** that an automatic failback could cause, which is a realistic and important operational safeguard to demonstrate.
+- **Reduces the risk of data divergence/loss** that an automatic failback could cause; it does not guarantee safety without correct fencing and reconciliation.
 - **Failback is slower and more manual than failover**, by design — this asymmetry is intentional and documented, not an oversight.
 - **Requires its own tested runbook and exercise** (Stage 9.3), separate from the failover runbook, including how reconciliation is actually performed for this project's chosen database recovery method.
 - **Operationally, this means a disaster response has two phases with a human decision point in between** — "stabilize in recovery region" and, only later and separately, "return to primary region" — rather than a single automated round trip.
+
+The optional [isolated failback restore](../../infrastructure/environments/failback/README.md)
+prepares a new database from a copied recovery snapshot without overwriting
+the original primary. Its complete restore, data reconciliation and traffic
+switch procedure has not been demonstrated. S3 writes and deletes need their
+own reconciliation; the stack does not perform it.
