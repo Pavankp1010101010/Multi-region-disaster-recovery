@@ -53,6 +53,13 @@ jobs:
         run: terraform validate
         working-directory: ${{ matrix.working_directory }}
 
+      - name: Test replica alarm configuration
+        if: matrix.working_directory == 'infrastructure/environments/recovery'
+        working-directory: infrastructure/modules/replica-observability
+        run: |
+          terraform init -backend=false
+          terraform test
+
   security-scan:
     name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest
