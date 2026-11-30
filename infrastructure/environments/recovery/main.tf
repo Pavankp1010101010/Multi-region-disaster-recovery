@@ -110,3 +110,12 @@ module "s3_storage" {
   app_namespace            = "default"
   app_service_account_name = "dr-demo-app-dr-demo-app"
 }
+
+module "alert_notifications" {
+  count  = var.enable_alert_notifications ? 1 : 0
+  source = "../../modules/alert-notifications"
+
+  project_name        = var.project_name
+  environment         = var.environment_role
+  notification_emails = var.alert_notification_emails
+}

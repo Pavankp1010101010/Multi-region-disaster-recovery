@@ -204,6 +204,18 @@ variable "manage_github_oidc_provider" {
   default     = false
 }
 
+variable "enable_alert_notifications" {
+  description = "Create an encrypted SNS topic and email subscriptions for regional recovery alarms."
+  type        = bool
+  default     = false
+}
+
+variable "alert_notification_emails" {
+  description = "Email addresses for regional recovery alerts; subscriptions require confirmation."
+  type        = set(string)
+  default     = []
+}
+
 variable "enable_s3_replication" {
   description = "Whether to configure S3 cross-region replication to the recovery region. Requires the recovery environment's bucket to already exist, so this is typically false on a first-time apply and flipped to true afterward (apply primary -> recovery -> primary again)."
   type        = bool

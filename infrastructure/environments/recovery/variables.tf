@@ -142,4 +142,17 @@ variable "db_replicated_backup_retention_days" {
     condition     = var.db_replicated_backup_retention_days >= 1 && var.db_replicated_backup_retention_days <= 35 && floor(var.db_replicated_backup_retention_days) == var.db_replicated_backup_retention_days
     error_message = "db_replicated_backup_retention_days must be a whole number between 1 and 35."
   }
+
+}
+
+variable "enable_alert_notifications" {
+  description = "Create an encrypted SNS topic and email subscriptions for regional recovery alarms."
+  type        = bool
+  default     = false
+}
+
+variable "alert_notification_emails" {
+  description = "Email addresses for regional recovery alerts; subscriptions require confirmation."
+  type        = set(string)
+  default     = []
 }

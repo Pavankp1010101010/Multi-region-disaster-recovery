@@ -54,6 +54,10 @@ output "ecr_repository_url" {
   value = module.ecr_repository.repository_url
 }
 
+output "alert_topic_arn" {
+  value = var.enable_alert_notifications ? module.alert_notifications[0].topic_arn : null
+}
+
 output "db_instance_arn" {
   value = module.rds.db_instance_arn
 }

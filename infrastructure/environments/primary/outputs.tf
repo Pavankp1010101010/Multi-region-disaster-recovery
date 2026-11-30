@@ -58,6 +58,10 @@ output "github_actions_publisher_role_arn" {
   value = var.enable_github_actions_identity ? module.github_actions_identity[0].role_arn : null
 }
 
+output "alert_topic_arn" {
+  value = var.enable_alert_notifications ? module.alert_notifications[0].topic_arn : null
+}
+
 output "db_instance_arn" {
   value = module.rds.db_instance_arn
 }

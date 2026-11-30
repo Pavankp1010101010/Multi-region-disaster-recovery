@@ -147,3 +147,12 @@ module "budget_alert" {
   monthly_limit_usd   = var.budget_monthly_limit_usd
   notification_emails = var.budget_notification_emails
 }
+
+module "alert_notifications" {
+  count  = var.enable_alert_notifications ? 1 : 0
+  source = "../../modules/alert-notifications"
+
+  project_name        = var.project_name
+  environment         = var.environment_role
+  notification_emails = var.alert_notification_emails
+}

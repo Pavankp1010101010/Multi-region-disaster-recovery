@@ -10,7 +10,7 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Stages 0–5 have been deployed and tested, including cross-region data replication and an independent recovery-region database restore whose test items matched the replica. Stage 6 has demonstrated a CI-tested, scanned image release through repository-scoped OIDC, cross-region digest verification, and automatic GitOps rollout to both regions. **Accepted Stage 6 exception:** direct pushes remain enabled, so GitOps changes can bypass CI despite the plan's repository-wide security checkpoint. Stage 7 (recovery observability) is next. A complete regional-outage exercise and measured RTO/RPO remain outstanding; these observations are not a current health check.
+Stages 0–5 have been deployed and tested, including cross-region data replication and an independent recovery-region database restore whose test items matched the replica. Stage 6 has demonstrated a CI-tested, scanned image release through repository-scoped OIDC, cross-region digest verification, and automatic GitOps rollout to both regions. **Accepted Stage 6 exception:** direct pushes remain enabled, so GitOps changes can bypass CI despite the plan's repository-wide security checkpoint. Stage 7 (recovery observability) is in progress; notification delivery has been tested, but monitoring, permanent alarms, and dashboards are not complete. A complete regional-outage exercise and measured RTO/RPO remain outstanding; these observations are not a current health check.
 
 ## Start here
 
