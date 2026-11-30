@@ -28,9 +28,17 @@ variable "source_snapshot_identifier" {
   }
 }
 variable "primary_db_subnet_group_name" { type = string }
-variable "primary_db_security_group_ids" { type = list(string) }
 variable "recovery_db_subnet_group_name" { type = string }
-variable "recovery_db_security_group_ids" { type = list(string) }
+variable "primary_vpc_id" { type = string }
+variable "recovery_vpc_id" { type = string }
+variable "primary_client_security_group_id" {
+  description = "Security group allowed to reach the isolated source on PostgreSQL port 5432."
+  type        = string
+}
+variable "recovery_client_security_group_id" {
+  description = "Security group allowed to reach the isolated recovery database on PostgreSQL port 5432."
+  type        = string
+}
 variable "recovery_kms_key_arn" { type = string }
 
 variable "instance_class" {

@@ -31,16 +31,18 @@ run "reject_unencrypted_snapshot" {
 }
 
 variables {
-  project_name                   = "example"
-  rehearsal_name                 = "example-drill"
-  primary_region                 = "us-east-1"
-  recovery_region                = "us-west-2"
-  source_snapshot_identifier     = "example-snapshot"
-  primary_db_subnet_group_name   = "primary-subnets"
-  primary_db_security_group_ids  = ["sg-primary"]
-  recovery_db_subnet_group_name  = "recovery-subnets"
-  recovery_db_security_group_ids = ["sg-recovery"]
-  recovery_kms_key_arn           = "arn:aws:kms:us-west-2:123456789012:key/example"
+  project_name                      = "example"
+  rehearsal_name                    = "example-drill"
+  primary_region                    = "us-east-1"
+  recovery_region                   = "us-west-2"
+  source_snapshot_identifier        = "example-snapshot"
+  primary_db_subnet_group_name      = "primary-subnets"
+  primary_vpc_id                    = "vpc-primary"
+  primary_client_security_group_id  = "sg-primary-client"
+  recovery_db_subnet_group_name     = "recovery-subnets"
+  recovery_vpc_id                   = "vpc-recovery"
+  recovery_client_security_group_id = "sg-recovery-client"
+  recovery_kms_key_arn              = "arn:aws:kms:us-west-2:123456789012:key/example"
 }
 
 run "isolated_defaults" {
@@ -64,6 +66,19 @@ run "isolated_defaults" {
   assert {
     condition     = aws_db_instance.source.backup_retention_period == 7
     error_message = "The isolated source must retain automated backups for seven days."
+  }
+  assert {
+    condition = (
+      length(aws_security_group.source.ingress) == 1 &&
+      one(aws_security_group.source.ingress).from_port == 5432 &&
+      one(aws_security_group.source.ingress).to_port == 5432 &&
+      one(aws_security_group.source.ingress).security_groups == toset([var.primary_client_security_group_id]) &&
+      length(aws_security_group.recovery.ingress) == 1 &&
+      one(aws_security_group.recovery.ingress).from_port == 5432 &&
+      one(aws_security_group.recovery.ingress).to_port == 5432 &&
+      one(aws_security_group.recovery.ingress).security_groups == toset([var.recovery_client_security_group_id])
+    )
+    error_message = "Each database security group must allow only its designated client group on PostgreSQL."
   }
 }
 

@@ -37,12 +37,39 @@ data "aws_db_snapshot" "source" {
   snapshot_type          = "manual"
 }
 
+resource "aws_security_group" "source" {
+  name        = "${var.rehearsal_name}-source-db"
+  description = "PostgreSQL access from the rehearsal client security group"
+  vpc_id      = var.primary_vpc_id
+
+  ingress {
+    protocol        = "tcp"
+    from_port       = 5432
+    to_port         = 5432
+    security_groups = [var.primary_client_security_group_id]
+  }
+}
+
+resource "aws_security_group" "recovery" {
+  provider    = aws.recovery
+  name        = "${var.rehearsal_name}-recovery-db"
+  description = "PostgreSQL access from the rehearsal client security group"
+  vpc_id      = var.recovery_vpc_id
+
+  ingress {
+    protocol        = "tcp"
+    from_port       = 5432
+    to_port         = 5432
+    security_groups = [var.recovery_client_security_group_id]
+  }
+}
+
 resource "aws_db_instance" "source" {
   identifier                 = "${var.rehearsal_name}-source"
   snapshot_identifier        = var.source_snapshot_identifier
   instance_class             = var.instance_class
   db_subnet_group_name       = var.primary_db_subnet_group_name
-  vpc_security_group_ids     = var.primary_db_security_group_ids
+  vpc_security_group_ids     = [aws_security_group.source.id]
   publicly_accessible        = false
   storage_encrypted          = true
   backup_retention_period    = 7
@@ -67,7 +94,7 @@ resource "aws_db_instance" "recovery" {
   replicate_source_db        = var.promote_recovery ? null : aws_db_instance.source.arn
   instance_class             = var.instance_class
   db_subnet_group_name       = var.recovery_db_subnet_group_name
-  vpc_security_group_ids     = var.recovery_db_security_group_ids
+  vpc_security_group_ids     = [aws_security_group.recovery.id]
   publicly_accessible        = false
   storage_encrypted          = true
   kms_key_id                 = var.recovery_kms_key_arn

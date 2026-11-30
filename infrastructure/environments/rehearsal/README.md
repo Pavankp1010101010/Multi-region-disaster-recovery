@@ -23,15 +23,19 @@ spending cap.
    stack has been fully removed. Snapshot credentials are inherited; confirm
    the corresponding credentials are available without recording them in
    Terraform variables or Git.
-2. Provide existing regional database subnet groups and security groups
-   allowing only the rehearsal application to connect, plus a recovery-region
-   KMS key. Both databases are private. This stack does not create Kubernetes
-   applications, ingress resources, or traffic routing.
+2. Provide existing regional VPCs, database subnet groups and client security
+   groups, plus a recovery-region KMS key. The stack creates dedicated DB
+   security groups allowing PostgreSQL only from the specified client groups.
+   Choose client groups restricted to rehearsal workloads where possible: a
+   group shared by cluster nodes also permits other workloads on those nodes
+   to reach the database port. Both databases are private. This stack does not
+   create Kubernetes applications, ingress resources, or traffic routing.
 3. Copy the example backend and variable files to ignored local files. Use a
    **unique** state object key, rehearsal name and final snapshot names for
    each exercise. Do not reuse the primary or recovery state keys.
 4. Initialize using the local backend file, inspect a saved plan, and verify
-   that it creates only the two intended rehearsal databases:
+   that it creates only the two intended rehearsal databases and their two
+   database security groups:
 
    ```powershell
    terraform init -backend-config=backend.hcl

@@ -4,9 +4,11 @@ primary_region                 = "us-east-1"
 recovery_region                = "us-west-2"
 source_snapshot_identifier     = "<available-encrypted-manual-postgresql-snapshot>"
 primary_db_subnet_group_name   = "<primary-db-subnet-group>"
-primary_db_security_group_ids  = ["<primary-db-security-group>"]
+primary_vpc_id                 = "<primary-vpc-id>"
+primary_client_security_group_id = "<primary-client-security-group>"
 recovery_db_subnet_group_name  = "<recovery-db-subnet-group>"
-recovery_db_security_group_ids = ["<recovery-db-security-group>"]
+recovery_vpc_id                = "<recovery-vpc-id>"
+recovery_client_security_group_id = "<recovery-client-security-group>"
 recovery_kms_key_arn           = "<recovery-region-kms-key-arn>"
 instance_class                 = "db.t3.micro"
 
