@@ -1,0 +1,31 @@
+# Isolated, private fixture. Set image.repository and region.name per region
+# and create the named Secret separately; never put credentials in Helm values.
+replicaCount: 1
+
+region:
+  name: "rehearsal"
+
+app:
+  autoMigrate: "false"
+  seedData: "false"
+  enableHeartbeat: "false"
+
+bundledPostgres:
+  enabled: false
+
+externalDatabase:
+  secretName: "dr-rehearsal-db-credentials"
+
+s3:
+  bucketName: ""
+  region: ""
+  appAccessRoleArn: ""
+
+ingress:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
+
+clusterReadiness:
+  enabled: false

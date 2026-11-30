@@ -151,3 +151,18 @@ jobs:
           digest="sha256:$(printf 'a%.0s' {1..64})"
           helm template dr-check "$chart" --set image.repository=example --set "image.digest=$digest" | grep -F "image: \"example@$digest\""
           helm template dr-check "$chart" --set image.repository=example --set clusterReadiness.enabled=true --set clusterReadiness.clusterName=example --set clusterReadiness.awsRegion=us-east-1 --set clusterReadiness.roleArn=arn:aws:iam::123456789012:role/example --set clusterReadiness.imageCheck.enabled=true --set clusterReadiness.imageCheck.repositoryName=example | grep -F 'kind: CronJob'
+      - name: Validate private rehearsal fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          chart=platform/kubernetes/dr-demo-app
+          manifest=$(helm template dr-rehearsal "$chart" -f "$chart/values-rehearsal.yaml" --set image.repository=example)
+          grep -F 'AUTO_MIGRATE: "false"' <<< "$manifest"
+          grep -F 'SEED_DATA: "false"' <<< "$manifest"
+          grep -F 'ENABLE_HEARTBEAT: "false"' <<< "$manifest"
+          grep -F 'name: dr-rehearsal-db-credentials' <<< "$manifest"
+          grep -F 'type: ClusterIP' <<< "$manifest"
+          if grep -Eq '^kind: (Ingress|CronJob)$|S3_BUCKET_NAME:|postgres-password|eks.amazonaws.com/role-arn:' <<< "$manifest"; then
+            echo 'Rehearsal fixture must not expose an ingress, cronjob, bundled database, or S3 role.'
+            exit 1
+          fi

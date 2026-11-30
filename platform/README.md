@@ -47,6 +47,8 @@ Verify: `kubectl --context <primary|recovery> -n argocd get pods`
 
 Both environments' Helm values point at RDS (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). Never commit secret values or pass passwords in command-line arguments. A safe primary provisioning procedure remains to be implemented.
 
+For an isolated database exercise, [values-rehearsal.yaml](kubernetes/dr-demo-app/values-rehearsal.yaml) defines a separate, private Helm fixture: no ingress, S3 access, automatic migrations, seed writes, or heartbeat worker. Supply the regional image repository and a separately created `dr-rehearsal-db-credentials` Secret, and deploy it in its own namespace rather than changing the Argo-managed applications. It is a fixture, not a complete or verified failover runbook; exposing it publicly or switching live traffic requires additional controls and review.
+
 For recovery, first configure `db_secret_replica_region` in the primary Terraform environment and verify the replica is `InSync`. The replicated primary connection secret contains the password **and primary endpoint**; the separate recovery connection secret supplies the recovery endpoint. With an authorized AWS identity and Kubernetes context, create a new recovery Secret using only recovery-region Secrets Manager calls:
 
 ```powershell
