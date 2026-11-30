@@ -86,6 +86,7 @@ resource "aws_cloudwatch_dashboard" "readiness" {
         properties = {
           markdown = "## External readiness\nThese checks reach /readyz but do not validate replication, all pods or full recovery. [Runbook](${var.runbook_url})"
         }
+
       },
       {
         type = "metric", x = 0, y = 2, width = 24, height = 6
@@ -101,4 +102,9 @@ resource "aws_cloudwatch_dashboard" "readiness" {
       }
     ]
   })
+}
+
+output "health_check_ids" {
+  description = "Route 53 health check IDs keyed by endpoint name."
+  value       = { for name, check in aws_route53_health_check.readiness : name => check.id }
 }

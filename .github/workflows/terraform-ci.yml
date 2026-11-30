@@ -95,6 +95,13 @@ jobs:
           terraform init -backend=false
           terraform test
 
+      - name: Test recovery overview dashboard
+        if: matrix.working_directory == 'infrastructure/environments/recovery'
+        working-directory: infrastructure/modules/recovery-dashboard
+        run: |
+          terraform init -backend=false
+          terraform test
+
   security-scan:
     name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest

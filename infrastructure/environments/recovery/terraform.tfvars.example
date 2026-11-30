@@ -43,3 +43,6 @@ s3_replication_latency_threshold_seconds = 300
 # Requires the GitHub image verifier and its primary identity permission.
 enable_image_readiness_observability = false
 # image_readiness_runbook_url = "https://example.com/your-image-runbook"
+
+# Requires the monitoring features above and primary readiness checks.
+enable_recovery_dashboard = false

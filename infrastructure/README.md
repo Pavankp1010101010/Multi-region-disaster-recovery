@@ -22,6 +22,7 @@ infrastructure/
 │   ├── s3-replication-observability/ # Regional S3 replication alarms and dashboards
 │   ├── readiness-observability/ # External readiness checks and alarms
 │   ├── image-readiness-observability/ # Recovery image verification alarm
+│   ├── recovery-dashboard/ # Combined recovery overview
 │   └── budget-alert/       # AWS Budgets cost notification
 └── environments/
     ├── primary/             # Primary region root module (all of the above except rds-postgres/s3-storage replica/destination mode)
@@ -87,6 +88,8 @@ Service observability also compares the managed node group's Auto Scaling in-ser
 For external database-backed application readiness checks, enable `enable_readiness_observability` on primary and set `readiness_endpoints` to a map of environment names and service hostnames. The endpoints must allow Route 53 health checkers to reach HTTP port 80 and return a successful response at `/readyz`. Route 53 health-check metrics are available only in `us-east-1`, so this optional module requires the primary environment and its alert topic to be in that region. It creates health checks, alarms and a readiness dashboard; customize `readiness_runbook_url` for your fork. An outage of `us-east-1` can prevent these alarms and notifications, so use independent recovery-region checks during a regional incident. Recheck hostnames after ingress replacement. See the [readiness alert runbook](../docs/runbooks/readiness-alerts.md). Health checks and alarms add charges; a successful response does not prove that every pod or recovery dependency is healthy.
 
 For ongoing recovery ECR checks, configure the GitHub Actions identity and repository variables as described in [platform/gitops/README.md](../platform/gitops/README.md), enable `enable_image_readiness_metrics` on primary, and enable `enable_image_readiness_observability` on recovery. The scheduled GitHub workflow verifies the promoted digest in recovery ECR and publishes a repository-specific custom metric every 15 minutes. A recovery alarm detects unavailable images or missing verifier heartbeats; a GitHub outage or schedule delay can also trigger it. The publisher identity is permitted to publish only to the designated metrics namespace and recovery region. Customize `image_readiness_runbook_url` for your fork; see the [image alert runbook](../docs/runbooks/image-readiness-alerts.md). The check is not a full image pull or deployment test and adds CloudWatch custom metric and alarm charges.
+
+After enabling the service, database, S3, image and primary readiness monitoring above, set `enable_recovery_dashboard = true` in recovery. The recovery overview combines their metrics across regions; inspect the individual alarms and runbooks for investigation. It reads health-check IDs from primary Terraform state when applied, so the existing primary-state dependency remains. Missing or stale data is not proof of readiness, and the dashboard does not verify all Kubernetes nodes and pods or writable recovery.
 
 Every `*.tfvars`, `backend.hcl`, and `.terraform/` directory is gitignored — only the `.example` templates are committed, so this project stays generic and safe to fork into any AWS account.
 

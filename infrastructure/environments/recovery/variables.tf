@@ -204,6 +204,16 @@ variable "image_readiness_runbook_url" {
   default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/image-readiness-alerts.md"
 }
 
+variable "enable_recovery_dashboard" {
+  description = "Create a combined recovery dashboard after regional monitoring and primary readiness checks are enabled."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_recovery_dashboard || (var.enable_service_observability && var.enable_replica_observability && var.enable_s3_replication_observability && var.enable_image_readiness_observability)
+    error_message = "The recovery dashboard requires service, replica, S3 and image monitoring."
+  }
+}
+
 variable "replica_lag_threshold_seconds" {
   description = "Replica lag warning threshold in seconds; not an RPO guarantee."
   type        = number

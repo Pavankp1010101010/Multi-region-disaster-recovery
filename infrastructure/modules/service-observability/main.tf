@@ -216,6 +216,7 @@ resource "aws_cloudwatch_dashboard" "service" {
           stat    = "Maximum"
           metrics = [["AWS/ApplicationELB", "HealthyHostCount", "LoadBalancer", local.dimensions.LoadBalancer, "TargetGroup", local.dimensions.TargetGroup]]
         }
+
       },
       {
         type = "metric", x = 12, y = 2, width = 12, height = 6
@@ -258,4 +259,12 @@ resource "aws_cloudwatch_dashboard" "service" {
       }
     ]
   })
+}
+
+output "load_balancer_arn_suffix" {
+  value = data.aws_lb.service.arn_suffix
+}
+
+output "target_group_arn_suffix" {
+  value = data.aws_lb_target_group.service.arn_suffix
 }

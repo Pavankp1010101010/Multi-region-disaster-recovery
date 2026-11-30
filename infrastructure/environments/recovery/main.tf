@@ -171,3 +171,19 @@ module "image_readiness_observability" {
   alert_topic_arn = module.alert_notifications[0].topic_arn
   runbook_url     = var.image_readiness_runbook_url
 }
+
+module "recovery_dashboard" {
+  count  = var.enable_recovery_dashboard ? 1 : 0
+  source = "../../modules/recovery-dashboard"
+
+  project_name               = var.project_name
+  environment                = var.environment_role
+  load_balancer              = module.service_observability[0].load_balancer_arn_suffix
+  target_group               = module.service_observability[0].target_group_arn_suffix
+  autoscaling_group          = module.eks_cluster.node_group_autoscaling_group_name
+  database                   = module.rds.db_instance_identifier
+  source_bucket              = data.terraform_remote_state.primary.outputs.s3_bucket_name
+  destination_bucket         = module.s3_storage.bucket_name
+  repository_name            = module.ecr_repository.repository_name
+  readiness_health_check_ids = try(data.terraform_remote_state.primary.outputs.readiness_health_check_ids, {})
+}
