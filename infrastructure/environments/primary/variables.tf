@@ -85,3 +85,21 @@ variable "endpoint_public_access" {
   type        = bool
   default     = false
 }
+
+variable "enable_budget_alert" {
+  description = "Whether to create an account-wide AWS Budgets cost alert from this environment."
+  type        = bool
+  default     = false
+}
+
+variable "budget_monthly_limit_usd" {
+  description = "Monthly budget notification threshold in USD. Not a hard spending cap."
+  type        = string
+  default     = "100"
+}
+
+variable "budget_notification_emails" {
+  description = "Email addresses to notify on budget threshold alerts. Use a personal email for a personal portfolio project."
+  type        = list(string)
+  default     = []
+}

@@ -53,3 +53,15 @@ module "ecr_repository" {
   project_name = var.project_name
   environment  = var.environment_role
 }
+
+# Account-wide budget alert. AWS Budgets is a global service reachable via
+# the us-east-1 endpoint regardless of which region incurs the cost, so this
+# is applied once here (primary) rather than duplicated per environment.
+module "budget_alert" {
+  count  = var.enable_budget_alert ? 1 : 0
+  source = "../../modules/budget-alert"
+
+  project_name        = var.project_name
+  monthly_limit_usd   = var.budget_monthly_limit_usd
+  notification_emails = var.budget_notification_emails
+}
