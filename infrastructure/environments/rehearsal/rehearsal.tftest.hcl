@@ -61,6 +61,10 @@ run "isolated_defaults" {
     error_message = "Both rehearsal databases must be private and protected against accidental deletion."
   }
   assert {
+    condition     = aws_db_instance.source.iam_database_authentication_enabled && aws_db_instance.recovery.iam_database_authentication_enabled
+    error_message = "Both rehearsal databases must support IAM database authentication."
+  }
+  assert {
     condition     = aws_db_instance.recovery.replicate_source_db == aws_db_instance.source.arn && aws_db_instance.recovery.storage_encrypted
     error_message = "The recovery database must be an encrypted replica of the isolated source."
   }

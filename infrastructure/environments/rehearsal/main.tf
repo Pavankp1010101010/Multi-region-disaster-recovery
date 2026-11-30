@@ -65,20 +65,21 @@ resource "aws_security_group" "recovery" {
 }
 
 resource "aws_db_instance" "source" {
-  identifier                 = "${var.rehearsal_name}-source"
-  snapshot_identifier        = var.source_snapshot_identifier
-  instance_class             = var.instance_class
-  db_subnet_group_name       = var.primary_db_subnet_group_name
-  vpc_security_group_ids     = [aws_security_group.source.id]
-  publicly_accessible        = false
-  storage_encrypted          = true
-  backup_retention_period    = var.backup_retention_days
-  deletion_protection        = var.deletion_protection
-  skip_final_snapshot        = false
-  final_snapshot_identifier  = "${var.rehearsal_name}-source-final"
-  copy_tags_to_snapshot      = true
-  auto_minor_version_upgrade = true
-  apply_immediately          = true
+  identifier                          = "${var.rehearsal_name}-source"
+  snapshot_identifier                 = var.source_snapshot_identifier
+  instance_class                      = var.instance_class
+  db_subnet_group_name                = var.primary_db_subnet_group_name
+  vpc_security_group_ids              = [aws_security_group.source.id]
+  publicly_accessible                 = false
+  storage_encrypted                   = true
+  iam_database_authentication_enabled = true
+  backup_retention_period             = var.backup_retention_days
+  deletion_protection                 = var.deletion_protection
+  skip_final_snapshot                 = false
+  final_snapshot_identifier           = "${var.rehearsal_name}-source-final"
+  copy_tags_to_snapshot               = true
+  auto_minor_version_upgrade          = true
+  apply_immediately                   = true
 
   lifecycle {
     precondition {
@@ -89,22 +90,23 @@ resource "aws_db_instance" "source" {
 }
 
 resource "aws_db_instance" "recovery" {
-  provider                   = aws.recovery
-  identifier                 = "${var.rehearsal_name}-recovery"
-  replicate_source_db        = var.promote_recovery ? null : aws_db_instance.source.arn
-  instance_class             = var.instance_class
-  db_subnet_group_name       = var.recovery_db_subnet_group_name
-  vpc_security_group_ids     = [aws_security_group.recovery.id]
-  publicly_accessible        = false
-  storage_encrypted          = true
-  kms_key_id                 = var.recovery_kms_key_arn
-  backup_retention_period    = var.promote_recovery ? var.backup_retention_days : null
-  deletion_protection        = var.deletion_protection
-  skip_final_snapshot        = false
-  final_snapshot_identifier  = "${var.rehearsal_name}-recovery-final"
-  copy_tags_to_snapshot      = true
-  auto_minor_version_upgrade = true
-  apply_immediately          = true
+  provider                            = aws.recovery
+  identifier                          = "${var.rehearsal_name}-recovery"
+  replicate_source_db                 = var.promote_recovery ? null : aws_db_instance.source.arn
+  instance_class                      = var.instance_class
+  db_subnet_group_name                = var.recovery_db_subnet_group_name
+  vpc_security_group_ids              = [aws_security_group.recovery.id]
+  publicly_accessible                 = false
+  storage_encrypted                   = true
+  iam_database_authentication_enabled = true
+  kms_key_id                          = var.recovery_kms_key_arn
+  backup_retention_period             = var.promote_recovery ? var.backup_retention_days : null
+  deletion_protection                 = var.deletion_protection
+  skip_final_snapshot                 = false
+  final_snapshot_identifier           = "${var.rehearsal_name}-recovery-final"
+  copy_tags_to_snapshot               = true
+  auto_minor_version_upgrade          = true
+  apply_immediately                   = true
 }
 
 output "source_identifier" {
