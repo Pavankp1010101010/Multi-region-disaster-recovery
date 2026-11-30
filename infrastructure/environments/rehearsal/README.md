@@ -9,7 +9,9 @@ networking accordingly.
 
 Two RDS instances, storage, backups, cross-region transfer and KMS use incur
 charges. Application endpoints and their load balancers, if created for an
-exercise, add further charges. A budget notification is not a spending cap.
+exercise, add further charges. The source and promoted recovery instance
+retain automated backups for seven days. A budget notification is not a
+spending cap.
 
 ## Preparation
 

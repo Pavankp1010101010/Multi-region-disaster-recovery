@@ -61,6 +61,10 @@ run "isolated_defaults" {
     condition     = aws_db_instance.recovery.replicate_source_db == aws_db_instance.source.arn && aws_db_instance.recovery.storage_encrypted
     error_message = "The recovery database must be an encrypted replica of the isolated source."
   }
+  assert {
+    condition     = aws_db_instance.source.backup_retention_period == 7
+    error_message = "The isolated source must retain automated backups for seven days."
+  }
 }
 
 run "invalid_name" {
@@ -85,7 +89,7 @@ run "promotion_configuration" {
     promote_recovery = true
   }
   assert {
-    condition     = aws_db_instance.recovery.replicate_source_db == null && aws_db_instance.recovery.backup_retention_period == 1 && aws_db_instance.recovery.deletion_protection
+    condition     = aws_db_instance.recovery.replicate_source_db == null && aws_db_instance.recovery.backup_retention_period == 7 && aws_db_instance.recovery.deletion_protection
     error_message = "Promoting the isolated replica must retain protection and enable backups."
   }
 }
