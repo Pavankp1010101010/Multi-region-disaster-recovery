@@ -32,16 +32,22 @@ variable "runbook_url" {
   }
 }
 
+variable "in_cluster_verifier" {
+  description = "Use one-minute heartbeats from the recovery cluster rather than the scheduled GitHub verifier."
+  type        = bool
+  default     = false
+}
+
 resource "aws_cloudwatch_metric_alarm" "image_readiness" {
   alarm_name          = "${var.project_name}-${var.environment}-image-readiness"
   alarm_description   = "The promoted image is unavailable in recovery ECR or the verifier stopped publishing. Runbook: ${var.runbook_url}"
   namespace           = "MultiRegionDR/ImageReadiness"
   metric_name         = "ImageAvailable"
-  dimensions          = { Repository = var.repository_name }
+  dimensions          = merge({ Repository = var.repository_name }, var.in_cluster_verifier ? { Verifier = "Kubernetes" } : {})
   statistic           = "Minimum"
-  period              = 900
-  evaluation_periods  = 2
-  datapoints_to_alarm = 2
+  period              = var.in_cluster_verifier ? 60 : 900
+  evaluation_periods  = var.in_cluster_verifier ? 5 : 2
+  datapoints_to_alarm = var.in_cluster_verifier ? 3 : 2
   comparison_operator = "LessThanThreshold"
   threshold           = 1
   treat_missing_data  = "breaching"

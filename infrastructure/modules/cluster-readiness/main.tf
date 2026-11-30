@@ -16,6 +16,11 @@ variable "oidc_provider_url" { type = string }
 variable "namespace" { type = string }
 variable "service_account_name" { type = string }
 variable "alert_topic_arn" { type = string }
+variable "image_repository_arn" {
+  description = "Recovery ECR repository to inspect; null disables the in-cluster image check."
+  type        = string
+  default     = null
+}
 variable "runbook_url" {
   type = string
   validation {
@@ -56,7 +61,14 @@ data "aws_iam_policy_document" "publish" {
     condition {
       test     = "StringEquals"
       variable = "cloudwatch:namespace"
-      values   = ["MultiRegionDR/ClusterReadiness"]
+      values   = var.image_repository_arn == null ? ["MultiRegionDR/ClusterReadiness"] : ["MultiRegionDR/ClusterReadiness", "MultiRegionDR/ImageReadiness"]
+    }
+  }
+  dynamic "statement" {
+    for_each = var.image_repository_arn == null ? [] : [var.image_repository_arn]
+    content {
+      actions   = ["ecr:DescribeImages"]
+      resources = [statement.value]
     }
   }
 }

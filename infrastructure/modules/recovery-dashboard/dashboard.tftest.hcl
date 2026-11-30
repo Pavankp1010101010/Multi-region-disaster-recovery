@@ -39,3 +39,15 @@ run "missing_readiness_checks" {
   }
   expect_failures = [var.readiness_health_check_ids]
 }
+
+run "cluster_image_metric" {
+  command = plan
+  variables {
+    image_check_period = 60
+    image_verifier     = "Kubernetes"
+  }
+  assert {
+    condition     = jsondecode(aws_cloudwatch_dashboard.recovery.dashboard_body).widgets[7].properties.period == 60 && contains(jsondecode(aws_cloudwatch_dashboard.recovery.dashboard_body).widgets[7].properties.metrics[0], "Kubernetes")
+    error_message = "The dashboard must select the in-cluster image heartbeat series."
+  }
+}

@@ -50,6 +50,14 @@ For optional in-cluster readiness monitoring, first publish an application image
 
 Apply the local Application and confirm its readiness CronJob publishes both metrics. Match the module's namespace and service account to the Helm release; do not commit local role ARNs. Missing verifier metrics cause the regional alarms to fire.
 
+To use the recovery job for image availability as well, enable
+`enable_in_cluster_image_readiness` in recovery Terraform, then add
+`clusterReadiness.imageCheck.enabled=true` and
+`clusterReadiness.imageCheck.repositoryName=<repository-name>` to the recovery
+Application. This requires an immutable digest and gives the verifier read
+access to that repository. Its metric has a `Verifier=Kubernetes` dimension,
+separate from the GitHub workflow. Confirm publication and alarm recovery.
+
 ## Verifying
 
 ```powershell

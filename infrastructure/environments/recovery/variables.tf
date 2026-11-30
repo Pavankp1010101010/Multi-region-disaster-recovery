@@ -13,6 +13,16 @@ variable "enable_cluster_readiness" {
   }
 }
 
+variable "enable_in_cluster_image_readiness" {
+  description = "Use the recovery Kubernetes verifier for one-minute ECR image checks."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_in_cluster_image_readiness || (var.enable_cluster_readiness && var.enable_image_readiness_observability)
+    error_message = "In-cluster image checks require Kubernetes and image readiness monitoring."
+  }
+}
+
 variable "cluster_readiness_namespace" {
   type    = string
   default = "default"

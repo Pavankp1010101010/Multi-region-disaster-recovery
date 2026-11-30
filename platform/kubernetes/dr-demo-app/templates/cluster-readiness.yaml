@@ -3,6 +3,10 @@
 {{- $cluster := required "clusterReadiness.clusterName is required" .Values.clusterReadiness.clusterName }}
 {{- $region := required "clusterReadiness.awsRegion is required" .Values.clusterReadiness.awsRegion }}
 {{- $role := required "clusterReadiness.roleArn is required" .Values.clusterReadiness.roleArn }}
+{{- if .Values.clusterReadiness.imageCheck.enabled }}
+{{- $_ := required "clusterReadiness.imageCheck.repositoryName is required" .Values.clusterReadiness.imageCheck.repositoryName }}
+{{- $_ := required "image.digest is required for image readiness" .Values.image.digest }}
+{{- end }}
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -94,6 +98,14 @@ spec:
                   value: {{ include "dr-demo-app.fullname" . | quote }}
                 - name: DEPLOYMENT_NAMESPACE
                   value: {{ .Release.Namespace | quote }}
+                {{- if .Values.clusterReadiness.imageCheck.enabled }}
+                - name: CHECK_RECOVERY_IMAGE
+                  value: "true"
+                - name: IMAGE_REPOSITORY_NAME
+                  value: {{ .Values.clusterReadiness.imageCheck.repositoryName | quote }}
+                - name: IMAGE_DIGEST
+                  value: {{ .Values.image.digest | quote }}
+                {{- end }}
               securityContext:
                 allowPrivilegeEscalation: false
                 runAsNonRoot: true

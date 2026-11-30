@@ -1,4 +1,4 @@
-const { nodeReadiness, deploymentReadiness, collectAndPublish } = require('../src/clusterReadiness');
+const { nodeReadiness, deploymentReadiness, collectAndPublish, checkImage } = require('../src/clusterReadiness');
 
 test('requires every node to be Ready and at least one node', () => {
   const ready = { status: { conditions: [{ type: 'Ready', status: 'True' }] } };
@@ -36,4 +36,24 @@ test('requires the current deployment generation and all desired replicas', () =
   expect(deploymentReadiness({ ...deployment, status: { ...deployment.status, replicas: 3 } })).toBe(false);
   expect(deploymentReadiness({ ...deployment, spec: { replicas: 0 } })).toBe(false);
   expect(deploymentReadiness({ ...deployment, status: {} })).toBe(false);
+});
+
+test('image check publishes availability and surfaces lookup and publish failures', async () => {
+  const digest = `sha256:${'a'.repeat(64)}`;
+  const publish = jest.fn().mockResolvedValue({});
+  const options = { repositoryName: 'repo', digest, describe: jest.fn().mockResolvedValue({ imageDetails: [{ imageDigest: digest }] }), publish };
+  await checkImage(options);
+  expect(publish.mock.calls[0][0].MetricData[0].Value).toBe(1);
+  expect(publish.mock.calls[0][0].MetricData[0].Dimensions).toEqual([
+    { Name: 'Repository', Value: 'repo' },
+    { Name: 'Verifier', Value: 'Kubernetes' },
+  ]);
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await expect(checkImage({ ...options, describe: jest.fn().mockRejectedValue(new Error('unavailable')) })).rejects.toThrow('could not be verified');
+  expect(publish.mock.calls[1][0].MetricData[0].Value).toBe(0);
+  await expect(checkImage({ ...options, describe: jest.fn().mockResolvedValue({ imageDetails: [] }) })).rejects.toThrow('could not be verified');
+  expect(publish.mock.calls[2][0].MetricData[0].Value).toBe(0);
+  await expect(checkImage({ ...options, digest: 'bad' })).rejects.toThrow('valid immutable digest');
+  await expect(checkImage({ ...options, publish: jest.fn().mockRejectedValue(new Error('publish failed')) })).rejects.toThrow('publish failed');
+  log.mockRestore();
 });

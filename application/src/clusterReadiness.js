@@ -1,6 +1,7 @@
 const fs = require('fs');
 const https = require('https');
 const { CloudWatchClient, PutMetricDataCommand } = require('@aws-sdk/client-cloudwatch');
+const { ECRClient, DescribeImagesCommand } = require('@aws-sdk/client-ecr');
 
 function nodeReadiness(nodes) {
   return nodes.length > 0 && nodes.every((node) =>
@@ -65,6 +66,24 @@ async function collectAndPublish({ clusterName, namespace, deploymentName, get, 
   });
 }
 
+async function checkImage({ repositoryName, digest, describe, publish }) {
+  if (!repositoryName || !/^sha256:[0-9a-f]{64}$/.test(digest || '')) {
+    throw new Error('Image readiness requires a repository name and valid immutable digest');
+  }
+  let available = false;
+  try {
+    const result = await describe({ repositoryName, imageIds: [{ imageDigest: digest }] });
+    available = result.imageDetails?.length === 1 && result.imageDetails[0].imageDigest === digest;
+  } catch (error) {
+    console.error('Recovery image lookup failed:', error.message);
+  }
+  await publish({
+    Namespace: 'MultiRegionDR/ImageReadiness',
+    MetricData: [{ MetricName: 'ImageAvailable', Value: available ? 1 : 0, Unit: 'Count', Dimensions: [{ Name: 'Repository', Value: repositoryName }, { Name: 'Verifier', Value: 'Kubernetes' }] }],
+  });
+  if (!available) throw new Error('Promoted image could not be verified in recovery ECR');
+}
+
 async function main() {
   const { CLUSTER_NAME, DEPLOYMENT_NAME, DEPLOYMENT_NAMESPACE, AWS_REGION } = process.env;
   if (!CLUSTER_NAME || !DEPLOYMENT_NAME || !DEPLOYMENT_NAMESPACE || !AWS_REGION || !process.env.KUBERNETES_SERVICE_HOST) {
@@ -81,6 +100,15 @@ async function main() {
     get: (path) => requestKubernetes(path, token, ca),
     publish: (data) => client.send(new PutMetricDataCommand(data)),
   });
+  if (process.env.CHECK_RECOVERY_IMAGE === 'true') {
+    const ecr = new ECRClient({ region: AWS_REGION });
+    await checkImage({
+      repositoryName: process.env.IMAGE_REPOSITORY_NAME,
+      digest: process.env.IMAGE_DIGEST,
+      describe: (input) => ecr.send(new DescribeImagesCommand(input)),
+      publish: (data) => client.send(new PutMetricDataCommand(data)),
+    });
+  }
   console.log('Published Kubernetes readiness metrics');
 }
 
@@ -91,4 +119,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { nodeReadiness, deploymentReadiness, collectAndPublish };
+module.exports = { nodeReadiness, deploymentReadiness, collectAndPublish, checkImage };

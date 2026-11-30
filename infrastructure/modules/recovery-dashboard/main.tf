@@ -49,6 +49,16 @@ variable "cluster_name" {
   default = ""
 }
 
+variable "image_check_period" {
+  type    = number
+  default = 900
+}
+
+variable "image_verifier" {
+  type    = string
+  default = ""
+}
+
 variable "readiness_health_check_ids" {
   type = map(string)
   validation {
@@ -70,7 +80,7 @@ resource "aws_cloudwatch_dashboard" "recovery" {
       {
         type = "text", x = 0, y = 0, width = 24, height = 3
         properties = {
-          markdown = "## Recovery overview\nMissing or stale metrics are not proof of readiness. Image checks are GitHub-dependent; readiness checks are centralized in us-east-1. Confirm write recovery, all pods and data integrity independently."
+          markdown = "## Recovery overview\nMissing or stale metrics are not proof of readiness. Image checks depend on the recovery verifier; external readiness checks are centralized in us-east-1. Confirm write recovery and data integrity independently."
         }
       },
       {
@@ -144,8 +154,8 @@ resource "aws_cloudwatch_dashboard" "recovery" {
           title   = "Promoted image in recovery ECR (1 = available)"
           region  = data.aws_region.current.name
           stat    = "Minimum"
-          period  = 900
-          metrics = [["MultiRegionDR/ImageReadiness", "ImageAvailable", "Repository", var.repository_name]]
+          period  = var.image_check_period
+          metrics = [concat(["MultiRegionDR/ImageReadiness", "ImageAvailable", "Repository", var.repository_name], var.image_verifier == "" ? [] : ["Verifier", var.image_verifier])]
         }
       },
       {

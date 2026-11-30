@@ -160,6 +160,7 @@ module "cluster_readiness" {
   service_account_name = var.cluster_readiness_service_account
   alert_topic_arn      = module.alert_notifications[0].topic_arn
   runbook_url          = var.cluster_readiness_runbook_url
+  image_repository_arn = var.enable_in_cluster_image_readiness ? module.ecr_repository.repository_arn : null
 }
 
 module "s3_replication_observability" {
@@ -180,11 +181,12 @@ module "image_readiness_observability" {
   count  = var.enable_image_readiness_observability ? 1 : 0
   source = "../../modules/image-readiness-observability"
 
-  project_name    = var.project_name
-  environment     = var.environment_role
-  repository_name = module.ecr_repository.repository_name
-  alert_topic_arn = module.alert_notifications[0].topic_arn
-  runbook_url     = var.image_readiness_runbook_url
+  project_name        = var.project_name
+  environment         = var.environment_role
+  repository_name     = module.ecr_repository.repository_name
+  alert_topic_arn     = module.alert_notifications[0].topic_arn
+  runbook_url         = var.image_readiness_runbook_url
+  in_cluster_verifier = var.enable_in_cluster_image_readiness
 }
 
 module "recovery_dashboard" {
@@ -201,5 +203,7 @@ module "recovery_dashboard" {
   destination_bucket         = module.s3_storage.bucket_name
   repository_name            = module.ecr_repository.repository_name
   cluster_name               = module.eks_cluster.cluster_name
+  image_check_period         = var.enable_in_cluster_image_readiness ? 60 : 900
+  image_verifier             = var.enable_in_cluster_image_readiness ? "Kubernetes" : ""
   readiness_health_check_ids = try(data.terraform_remote_state.primary.outputs.readiness_health_check_ids, {})
 }
