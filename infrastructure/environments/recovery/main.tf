@@ -53,3 +53,33 @@ module "ecr_repository" {
   project_name = var.project_name
   environment  = var.environment_role
 }
+
+# Reads the primary environment's outputs (specifically its RDS instance
+# ARN) from its remote state, so the recovery read replica can be created
+# without manually copying values between environments. Region here is the
+# state bucket's own region (set at bootstrap time), not this environment's
+# AWS region.
+data "terraform_remote_state" "primary" {
+  backend = "s3"
+  config = {
+    bucket = var.primary_state_bucket
+    key    = var.primary_state_key
+    region = var.primary_state_region
+  }
+}
+
+module "rds" {
+  source = "../../modules/rds-postgres"
+
+  project_name         = var.project_name
+  environment          = var.environment_role
+  vpc_id               = module.networking.vpc_id
+  private_subnet_ids   = module.networking.private_subnet_ids
+  vpc_cidr_block       = module.networking.vpc_cidr_block
+  instance_class       = var.db_instance_class
+  allocated_storage_gb = var.db_allocated_storage_gb
+  database_name        = var.db_name
+  master_username      = var.db_master_username
+  is_replica           = true
+  replicate_source_db  = data.terraform_remote_state.primary.outputs.db_instance_arn
+}

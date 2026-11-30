@@ -53,3 +53,15 @@ output "eks_lb_controller_role_arn" {
 output "ecr_repository_url" {
   value = module.ecr_repository.repository_url
 }
+
+output "db_instance_arn" {
+  value = module.rds.db_instance_arn
+}
+
+output "db_instance_endpoint" {
+  value = module.rds.db_instance_endpoint
+}
+
+output "db_secret_arn" {
+  value = module.rds.secret_arn
+}

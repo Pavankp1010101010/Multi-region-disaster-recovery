@@ -103,3 +103,51 @@ variable "budget_notification_emails" {
   type        = list(string)
   default     = []
 }
+
+variable "db_engine_version" {
+  description = "PostgreSQL engine version for the primary RDS instance."
+  type        = string
+  default     = "16.16"
+}
+
+variable "db_instance_class" {
+  description = "RDS instance class."
+  type        = string
+  default     = "db.t3.micro"
+}
+
+variable "db_allocated_storage_gb" {
+  description = "Allocated storage in GiB for the primary RDS instance."
+  type        = number
+  default     = 20
+}
+
+variable "db_name" {
+  description = "Initial database name created on the primary RDS instance."
+  type        = string
+  default     = "dr_demo"
+}
+
+variable "db_master_username" {
+  description = "Master username for the primary RDS instance."
+  type        = string
+  default     = "dr_demo_admin"
+}
+
+variable "db_backup_retention_days" {
+  description = "Automated backup retention period in days. Must be > 0 to support a cross-region read replica."
+  type        = number
+  default     = 7
+}
+
+variable "enable_ecr_replication" {
+  description = "Whether to configure ECR cross-region replication from this (primary) registry to the recovery region."
+  type        = bool
+  default     = false
+}
+
+variable "ecr_replication_destination_region" {
+  description = "AWS region ECR images should be replicated to."
+  type        = string
+  default     = "us-west-2"
+}

@@ -1,6 +1,6 @@
 # Infrastructure (Terraform)
 
-Terraform code for the regional foundations of this project: networking (VPC/subnets/NAT), IAM roles required for EKS, and the remote state backend. EKS clusters themselves, the database, and application-level resources are added in later stages and layered on top of this foundation.
+Terraform code for this project's regional infrastructure: networking (VPC/subnets/NAT), IAM roles, EKS clusters, ECR repositories with cross-region replication, RDS PostgreSQL (primary + cross-region read replica), the remote state backend, and an account-wide budget alert.
 
 ## Layout
 
@@ -9,11 +9,15 @@ infrastructure/
 ├── bootstrap/
 │   └── state-backend/     # Creates the S3 bucket used for remote state. Apply this first, once.
 ├── modules/
-│   ├── networking/         # Reusable VPC/subnet/NAT module, used by both environments
-│   └── iam-cluster-roles/  # Reusable EKS cluster/node IAM role module
+│   ├── networking/         # Reusable VPC/subnet/NAT/flow-logs module, used by both environments
+│   ├── iam-cluster-roles/  # Reusable EKS cluster/node IAM role module
+│   ├── eks-cluster/        # EKS cluster + managed node group + IRSA plumbing
+│   ├── ecr-repository/     # Container image repository
+│   ├── rds-postgres/       # RDS PostgreSQL primary or cross-region read replica
+│   └── budget-alert/       # AWS Budgets cost notification
 └── environments/
-    ├── primary/             # Primary region root module (networking + IAM)
-    └── recovery/            # Recovery region root module (networking + IAM)
+    ├── primary/             # Primary region root module (all of the above except rds-postgres replica mode)
+    └── recovery/            # Recovery region root module (reads primary's state to wire up the read replica)
 ```
 
 ## First-time setup (per AWS account)
@@ -30,7 +34,7 @@ infrastructure/
 
    Note the `state_bucket_name` output.
 
-2. **Initialize and apply each environment**, supplying the bucket name from step 1:
+2. **Initialize and apply the primary environment**, supplying the bucket name from step 1:
 
    ```powershell
    cd infrastructure/environments/primary
@@ -41,7 +45,16 @@ infrastructure/
    terraform apply
    ```
 
-   Repeat for `infrastructure/environments/recovery`.
+3. **Initialize and apply the recovery environment.** This reads the primary environment's state (for the RDS replica source ARN), so apply primary first. Set `primary_state_bucket`/`primary_state_region` in `terraform.tfvars` to match the bucket from step 1.
+
+   ```powershell
+   cd infrastructure/environments/recovery
+   cp terraform.tfvars.example terraform.tfvars
+   cp backend.hcl.example backend.hcl
+   terraform init -backend-config=backend.hcl
+   terraform plan
+   terraform apply
+   ```
 
 Every `*.tfvars`, `backend.hcl`, and `.terraform/` directory is gitignored — only the `.example` templates are committed, so this project stays generic and safe to fork into any AWS account.
 
@@ -64,13 +77,17 @@ trivy config infrastructure/
 
 ## Design notes
 
-- Both environments use the same reusable `networking` and `iam-cluster-roles` modules, parameterized by region, CIDR, and environment name — see [docs/decisions/0004-terraform-state-management.md](../docs/decisions/0004-terraform-state-management.md) for the state design rationale.
-- Each environment keeps **separate Terraform state** (distinct S3 object keys), so a problem with one environment cannot block operations on the other.
+- Both environments use the same reusable modules, parameterized by region, CIDR, and environment name — see [docs/decisions/0004-terraform-state-management.md](../docs/decisions/0004-terraform-state-management.md) for the state design rationale.
+- Each environment keeps **separate Terraform state** (distinct S3 object keys), so a problem with one environment cannot block operations on the other. The recovery environment reads the primary's state as a read-only input (via `terraform_remote_state`) specifically to obtain the RDS instance ARN needed to create a cross-region read replica — see [docs/decisions/0002-database-recovery-method.md](../docs/decisions/0002-database-recovery-method.md).
 - A single NAT gateway per environment is used by default to control cost; see [modules/networking/README.md](modules/networking/README.md) for the trade-off and how to change it.
+- ECR replication is a registry-level (account + region) setting and is declared once, in the primary environment, rather than duplicated.
+- The AWS Budget alert is similarly account-wide and declared once, in the primary environment.
 - No account ID, bucket name, or other account-specific value is committed anywhere in this directory.
 
 ## Accepted security scan findings
 
-A `trivy config` scan of this directory is clean at HIGH/CRITICAL severity. One LOW-severity finding is knowingly accepted rather than fixed:
+A `trivy config` scan of this directory is clean at HIGH/CRITICAL severity. Two findings are knowingly accepted rather than fixed, both documented here and in the relevant module README:
 
 - **AWS-0089 (LOW) — Terraform state S3 bucket does not have access logging enabled.** Enabling it would require a second, dedicated logging-destination bucket, adding cost and complexity disproportionate to the risk for this bucket (which only ever holds Terraform state objects, is already private, versioned, and encrypted with a customer-managed KMS key). Revisit if this project's state bucket ever holds more sensitive content.
+- **AWS-0177 (MEDIUM) — RDS instances do not have deletion protection enabled.** Deliberately disabled by default (`deletion_protection = false` in [modules/rds-postgres](modules/rds-postgres/README.md)) so this project's teardown/cleanup instructions work without an extra manual step, appropriate for a portfolio/demo project with disposable test data. A final snapshot is still taken by default on destroy (`skip_final_snapshot = false`) as a safety net. Enable deletion protection for anything beyond a demo/portfolio exercise.
+

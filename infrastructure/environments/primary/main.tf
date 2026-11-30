@@ -54,6 +54,42 @@ module "ecr_repository" {
   environment  = var.environment_role
 }
 
+module "rds" {
+  source = "../../modules/rds-postgres"
+
+  project_name          = var.project_name
+  environment           = var.environment_role
+  vpc_id                = module.networking.vpc_id
+  private_subnet_ids    = module.networking.private_subnet_ids
+  vpc_cidr_block        = module.networking.vpc_cidr_block
+  engine_version        = var.db_engine_version
+  instance_class        = var.db_instance_class
+  allocated_storage_gb  = var.db_allocated_storage_gb
+  database_name         = var.db_name
+  master_username       = var.db_master_username
+  backup_retention_days = var.db_backup_retention_days
+  is_replica            = false
+}
+
+# ECR cross-region replication: images pushed to this (primary) registry are
+# automatically copied to the recovery region's registry. Replication
+# configuration is a registry-level (account + region) setting, so it is
+# only declared once, here, rather than duplicated per environment.
+resource "aws_ecr_replication_configuration" "this" {
+  count = var.enable_ecr_replication ? 1 : 0
+
+  replication_configuration {
+    rule {
+      destination {
+        region      = var.ecr_replication_destination_region
+        registry_id = data.aws_caller_identity.current.account_id
+      }
+    }
+  }
+}
+
+data "aws_caller_identity" "current" {}
+
 # Account-wide budget alert. AWS Budgets is a global service reachable via
 # the us-east-1 endpoint regardless of which region incurs the cost, so this
 # is applied once here (primary) rather than duplicated per environment.

@@ -11,3 +11,17 @@ node_instance_types = ["t3.small"]
 node_desired_size   = 2
 node_min_size       = 1
 node_max_size       = 3
+
+db_engine_version        = "16.16"
+db_instance_class        = "db.t3.micro"
+db_allocated_storage_gb  = 20
+db_name                  = "dr_demo"
+db_master_username       = "dr_demo_admin"
+db_backup_retention_days = 7
+
+enable_ecr_replication              = true
+ecr_replication_destination_region  = "us-west-2"
+
+enable_budget_alert        = true
+budget_monthly_limit_usd   = "150"
+budget_notification_emails = ["you@example.com"]

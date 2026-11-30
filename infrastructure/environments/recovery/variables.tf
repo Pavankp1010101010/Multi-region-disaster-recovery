@@ -85,3 +85,44 @@ variable "endpoint_public_access" {
   type        = bool
   default     = false
 }
+
+variable "primary_state_bucket" {
+  description = "Name of the S3 bucket holding the primary environment's Terraform state (from bootstrap/state-backend output)."
+  type        = string
+}
+
+variable "primary_state_key" {
+  description = "Object key for the primary environment's state file within the shared state bucket."
+  type        = string
+  default     = "primary/foundation.tfstate"
+}
+
+variable "primary_state_region" {
+  description = "Region of the shared state bucket itself (where bootstrap/state-backend was applied), not necessarily this environment's own AWS region."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "db_instance_class" {
+  description = "RDS instance class for the read replica. Should generally match the primary's instance class."
+  type        = string
+  default     = "db.t3.micro"
+}
+
+variable "db_allocated_storage_gb" {
+  description = "Allocated storage in GiB for the read replica."
+  type        = number
+  default     = 20
+}
+
+variable "db_name" {
+  description = "Database name (informational only for a replica; inherited from the source)."
+  type        = string
+  default     = "dr_demo"
+}
+
+variable "db_master_username" {
+  description = "Master username (informational only for a replica; inherited from the source)."
+  type        = string
+  default     = "dr_demo_admin"
+}
