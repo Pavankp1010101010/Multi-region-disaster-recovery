@@ -163,6 +163,35 @@ variable "ecr_replication_destination_region" {
   default     = "us-west-2"
 }
 
+variable "enable_github_actions_identity" {
+  description = "Create an OIDC role for the GitHub Actions image publisher."
+  type        = bool
+  default     = false
+}
+
+variable "github_repository" {
+  description = "GitHub owner/repository authorized to assume the image publisher role."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = !var.enable_github_actions_identity || can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
+    error_message = "github_repository must be an owner/repository pair when the publisher identity is enabled."
+  }
+}
+
+variable "github_branch" {
+  description = "Literal GitHub branch authorized to publish images."
+  type        = string
+  default     = "main"
+}
+
+variable "manage_github_oidc_provider" {
+  description = "Create the account-wide GitHub OIDC provider; leave false if already managed elsewhere."
+  type        = bool
+  default     = false
+}
+
 variable "enable_s3_replication" {
   description = "Whether to configure S3 cross-region replication to the recovery region. Requires the recovery environment's bucket to already exist, so this is typically false on a first-time apply and flipped to true afterward (apply primary -> recovery -> primary again)."
   type        = bool

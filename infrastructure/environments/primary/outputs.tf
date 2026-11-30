@@ -54,6 +54,10 @@ output "ecr_repository_url" {
   value = module.ecr_repository.repository_url
 }
 
+output "github_actions_publisher_role_arn" {
+  value = var.enable_github_actions_identity ? module.github_actions_identity[0].role_arn : null
+}
+
 output "db_instance_arn" {
   value = module.rds.db_instance_arn
 }

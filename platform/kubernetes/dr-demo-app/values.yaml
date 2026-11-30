@@ -4,6 +4,7 @@
 image:
   repository: ""   # e.g. <account-id>.dkr.ecr.<region>.amazonaws.com/dr-demo-app
   tag: "v2"
+  digest: ""       # sha256 digest takes precedence over tag when set
   pullPolicy: IfNotPresent
 
 replicaCount: 1

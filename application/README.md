@@ -88,6 +88,8 @@ docker build -t dr-demo-app:local .
 
 The image is a multi-stage build producing a small, non-root runtime image with a built-in `HEALTHCHECK` against `/healthz`.
 
+The GitHub Actions release workflow runs the tests with a disposable PostgreSQL service, audits dependencies, scans the built image, and publishes only after checks pass. See [GitOps release configuration](../platform/gitops/README.md) for cross-region verification and automatic digest promotion.
+
 ## Configuration (environment variables)
 
 See [.env.example](.env.example) for the full list. Key variables:

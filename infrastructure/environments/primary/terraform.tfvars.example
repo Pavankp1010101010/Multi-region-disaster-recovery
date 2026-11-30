@@ -23,6 +23,13 @@ db_secret_replica_region = "us-west-2"
 enable_ecr_replication              = true
 ecr_replication_destination_region  = "us-west-2"
 
+# Enable only after choosing the trusted repository and checking whether the
+# account already has a GitHub OIDC provider managed elsewhere.
+enable_github_actions_identity = false
+github_repository              = "example-owner/example-repository"
+github_branch                  = "main"
+manage_github_oidc_provider    = false
+
 # Set to true only after the recovery environment's bucket already exists
 # (see infrastructure/README.md step 4).
 enable_s3_replication = false

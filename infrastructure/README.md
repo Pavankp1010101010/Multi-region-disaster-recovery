@@ -13,6 +13,7 @@ infrastructure/
 │   ├── iam-cluster-roles/  # Reusable EKS cluster/node IAM role module
 │   ├── eks-cluster/        # EKS cluster + managed node group + IRSA plumbing
 │   ├── ecr-repository/     # Container image repository
+│   ├── github-actions-identity/ # Repository- and branch-scoped OIDC publisher role
 │   ├── rds-postgres/       # RDS PostgreSQL primary or cross-region read replica
 │   ├── s3-storage/         # Versioned, encrypted S3 bucket with optional cross-region replication and app IRSA access
 │   └── budget-alert/       # AWS Budgets cost notification
@@ -62,6 +63,8 @@ infrastructure/
 Set `db_secret_replica_region` in the primary environment to the recovery region to replicate the primary connection secret there. This incurs additional Secrets Manager charges. The replicated secret contains the primary endpoint and must be combined with the recovery connection secret's endpoint; see [platform/README.md](../platform/README.md). Protect Terraform state as sensitive: it contains the database password.
 
 Set `enable_db_backup_replication = true` in the recovery environment to replicate primary RDS automated backups using a dedicated recovery-region KMS key. Set `db_replicated_backup_retention_days` to an account-supported value. Data transfer, backup storage, and the KMS key add charges. Enabling replication does not prove a restore works: wait for a usable recovery window and test a restore. Protect the key for as long as the backups are needed; losing it makes encrypted backups unusable.
+
+For automated image releases, set `enable_github_actions_identity`, `github_repository`, and `github_branch` in the primary environment. The OIDC provider is account-wide: set `manage_github_oidc_provider = true` only if no other stack owns it. After applying, configure the GitHub Actions repository variables described in [platform/gitops/README.md](../platform/gitops/README.md). Never commit account-specific role ARNs or credentials.
 
 Every `*.tfvars`, `backend.hcl`, and `.terraform/` directory is gitignored — only the `.example` templates are committed, so this project stays generic and safe to fork into any AWS account.
 

@@ -1,0 +1,166 @@
+name: Application CI and release
+
+on:
+  pull_request:
+    paths:
+      - "application/**"
+      - "platform/kubernetes/dr-demo-app/**"
+      - ".github/workflows/application-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "application/**"
+      - "platform/kubernetes/dr-demo-app/**"
+      - ".github/workflows/application-ci.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: application-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dr_demo
+          POSTGRES_PASSWORD: dr_demo
+          POSTGRES_DB: dr_demo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dr_demo -d dr_demo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: application
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: dr_demo
+      PGPASSWORD: dr_demo
+      PGDATABASE: dr_demo
+      DB_SSL: "false"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: application/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  build-scan-publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --platform linux/amd64 -t "dr-demo-ci:${GITHUB_SHA}" application
+      - name: Scan the image to be published
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: dr-demo-ci:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      - name: Configure AWS credentials via OIDC
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@ff717079ee2060e4bcee96c4779b553acc87447c # v4
+        with:
+          role-to-assume: ${{ vars.DR_PUBLISH_ROLE_ARN }}
+          aws-region: ${{ vars.DR_AWS_REGION }}
+      - name: Log in to primary ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2
+      - name: Publish and verify cross-region replication
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: publish
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          REPOSITORY: ${{ vars.DR_ECR_REPOSITORY }}
+          PRIMARY_REGION: ${{ vars.DR_AWS_REGION }}
+          RECOVERY_REGION: ${{ vars.DR_RECOVERY_REGION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="sha-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          image="${REGISTRY}/${REPOSITORY}:${tag}"
+          docker tag "dr-demo-ci:${GITHUB_SHA}" "$image"
+          docker push "$image"
+          digest=$(aws ecr describe-images --region "$PRIMARY_REGION" --repository-name "$REPOSITORY" --image-ids "imageTag=$tag" --query 'imageDetails[0].imageDigest' --output text)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "Invalid primary image digest" >&2; exit 1; }
+          for attempt in {1..60}; do
+            if result=$(aws ecr describe-images --region "$RECOVERY_REGION" --repository-name "$REPOSITORY" --image-ids "imageDigest=$digest" --query 'imageDetails[0].imageDigest' --output text 2>&1); then
+              [[ "$result" == "$digest" ]] || { echo "Recovery digest does not match" >&2; exit 1; }
+              echo "digest=$digest" >> "$GITHUB_OUTPUT"
+              echo "Replicated image digest: $digest" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$result" != *ImageNotFoundException* ]]; then
+              echo "Recovery image lookup failed: $result" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Recovery image was not replicated within 10 minutes" >&2
+          exit 1
+
+  promote:
+    needs: build-scan-publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      IMAGE_DIGEST: ${{ needs.build-scan-publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Promote the verified digest through GitOps
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --quiet "$GITHUB_SHA" HEAD -- application/ || { echo "Application changed after this image was built; refusing stale promotion" >&2; exit 1; }
+          python3 -c '
+          import os, pathlib, re
+          digest = os.environ["IMAGE_DIGEST"]
+          if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+              raise SystemExit("Invalid image digest")
+          path = pathlib.Path("platform/kubernetes/dr-demo-app/values.yaml")
+          text = path.read_text(encoding="utf-8")
+          updated, count = re.subn(r"(?m)^(  digest: )\"[^\"]*\"(.*)$", lambda m: m.group(1) + "\"" + digest + "\"" + m.group(2), text)
+          if count != 1:
+              raise SystemExit("Expected exactly one image digest value")
+          path.write_text(updated, encoding="utf-8")
+          '
+          if git diff --quiet -- platform/kubernetes/dr-demo-app/values.yaml; then
+            echo "Digest already promoted"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add platform/kubernetes/dr-demo-app/values.yaml
+          git commit -m "deploy: promote verified application image" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+          git push origin HEAD:main

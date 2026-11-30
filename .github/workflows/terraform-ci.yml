@@ -5,12 +5,14 @@ on:
     paths:
       - "infrastructure/**"
       - "platform/**"
+      - ".trivyignore"
       - ".github/workflows/terraform-ci.yml"
   push:
     branches: [main]
     paths:
       - "infrastructure/**"
       - "platform/**"
+      - ".trivyignore"
       - ".github/workflows/terraform-ci.yml"
   workflow_dispatch: {}
 
@@ -30,10 +32,10 @@ jobs:
           - infrastructure/environments/recovery
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: "1.16.6"
           terraform_wrapper: false
@@ -42,12 +44,7 @@ jobs:
         run: terraform fmt -check -recursive
         working-directory: infrastructure
 
-      # No AWS credentials are configured for CI yet (see docs/decisions/0003
-      # and Stage 6.2 of PROJECT_PLAN.md: GitHub Actions will authenticate to
-      # AWS via OIDC once that stage is implemented). Until then, validation
-      # runs with the backend disabled — this still catches syntax errors,
-      # type errors, and misconfigured references without needing cloud
-      # credentials or creating a live plan against real infrastructure.
+      # Infrastructure validation runs without cloud credentials or state.
       - name: Terraform init (no backend)
         run: terraform init -backend=false
         working-directory: ${{ matrix.working_directory }}
@@ -61,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Run Trivy config scan
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
@@ -71,3 +68,23 @@ jobs:
           skip-dirs: application/node_modules
           severity: MEDIUM,HIGH,CRITICAL
           exit-code: "1"
+
+  helm:
+    name: Helm lint and image references
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
+        with:
+          version: "v3.18.6"
+      - name: Lint and test tag and digest rendering
+        shell: bash
+        run: |
+          set -euo pipefail
+          chart=platform/kubernetes/dr-demo-app
+          helm lint "$chart"
+          helm template dr-check "$chart" --set image.repository=example --set image.tag=v3 --set-string image.digest= | grep -F 'image: "example:v3"'
+          digest="sha256:$(printf 'a%.0s' {1..64})"
+          helm template dr-check "$chart" --set image.repository=example --set "image.digest=$digest" | grep -F "image: \"example@$digest\""
