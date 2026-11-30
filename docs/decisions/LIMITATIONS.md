@@ -20,6 +20,7 @@ This project is portfolio/demonstration-scale. Being explicit about its limitati
 ## Data protection boundaries
 
 - Cross-region read replica promotion assumes the replica itself was healthy and not significantly lagging at disaster time; this project treats "replica too far behind or unavailable" as a real failure mode and falls back to backup restore in that case, with a correspondingly worse RPO, which is measured and reported honestly rather than hidden.
+- **Automated backup retention is 1 day** in this build, not the originally planned 7 — some AWS accounts (e.g. those under a Free Tier restriction) reject a longer retention period on RDS outright. This only affects the independent backup-restore recovery path (its own achievable RPO is correspondingly narrower); the primary cross-region replica path is unaffected and remains the main recovery mechanism. Readers deploying into an unrestricted account can safely increase this.
 - Object storage (S3) replication, if in scope for a given build, is only as good as what the application actually writes to S3 and how recently. Any data generated and not yet replicated at disaster time is a genuine gap, not something this design eliminates.
 - Secrets/configuration recovery in the recovery region depends on whatever external secret store or mechanism is documented for a given build; this repository does not include a secrets management backend by itself.
 
