@@ -1,0 +1,111 @@
+{{- if .Values.clusterReadiness.enabled }}
+{{- $name := printf "%s-readiness" (include "dr-demo-app.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- $cluster := required "clusterReadiness.clusterName is required" .Values.clusterReadiness.clusterName }}
+{{- $region := required "clusterReadiness.awsRegion is required" .Values.clusterReadiness.awsRegion }}
+{{- $role := required "clusterReadiness.roleArn is required" .Values.clusterReadiness.roleArn }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  annotations:
+    eks.amazonaws.com/role-arn: {{ $role | quote }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $name }}
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $name }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $name }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: [{{ include "dr-demo-app.fullname" . | quote }}]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $name }}
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 30
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 50
+      backoffLimit: 0
+      template:
+        spec:
+          serviceAccountName: {{ $name }}
+          restartPolicy: Never
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: verifier
+              {{- if .Values.image.digest }}
+              image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+              {{- else }}
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              {{- end }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["node", "src/clusterReadiness.js"]
+              env:
+                - name: CLUSTER_NAME
+                  value: {{ $cluster | quote }}
+                - name: AWS_REGION
+                  value: {{ $region | quote }}
+                - name: DEPLOYMENT_NAME
+                  value: {{ include "dr-demo-app.fullname" . | quote }}
+                - name: DEPLOYMENT_NAMESPACE
+                  value: {{ .Release.Namespace | quote }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 10001
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+{{- end }}

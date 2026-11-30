@@ -35,6 +35,21 @@ The digest takes precedence over the chart's tag. Replication, registry access, 
 
 The optional **Recovery image readiness** workflow uses the same repository variables to check the currently promoted digest in recovery ECR every 15 minutes. To enable its metric and alarm, configure both Terraform environments as described in [infrastructure/README.md](../../infrastructure/README.md). A failed lookup publishes an unavailable value; failures before metric publication are detected as missing data by the alarm. GitHub schedule delays or outages can therefore alert even when the image exists. This workflow checks image metadata, not a full image pull or application start.
 
+For optional in-cluster readiness monitoring, first publish an application image containing the verifier and enable the Terraform module in each region. Add these Helm parameters to each local Argo CD Application, using the matching environment's `eks_cluster_name`, `aws_region`, and `cluster_readiness_role_arn` Terraform outputs:
+
+```yaml
+- name: clusterReadiness.enabled
+  value: "true"
+- name: clusterReadiness.clusterName
+  value: "<cluster-name>"
+- name: clusterReadiness.awsRegion
+  value: "<region>"
+- name: clusterReadiness.roleArn
+  value: "<readiness-role-arn>"
+```
+
+Apply the local Application and confirm its readiness CronJob publishes both metrics. Match the module's namespace and service account to the Helm release; do not commit local role ARNs. Missing verifier metrics cause the regional alarms to fire.
+
 ## Verifying
 
 ```powershell

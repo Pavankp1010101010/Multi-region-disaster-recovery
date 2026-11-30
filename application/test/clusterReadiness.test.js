@@ -1,0 +1,38 @@
+const { nodeReadiness, deploymentReadiness, collectAndPublish } = require('../src/clusterReadiness');
+
+test('requires every node to be Ready and at least one node', () => {
+  const ready = { status: { conditions: [{ type: 'Ready', status: 'True' }] } };
+  expect(nodeReadiness([ready, ready])).toBe(true);
+  expect(nodeReadiness([])).toBe(false);
+  expect(nodeReadiness([ready, { status: { conditions: [{ type: 'Ready', status: 'False' }] } }])).toBe(false);
+  expect(nodeReadiness([{}])).toBe(false);
+});
+
+test('publishes the observed values and propagates API and publishing failures', async () => {
+  const nodes = { items: [{ status: { conditions: [{ type: 'Ready', status: 'True' }] } }] };
+  const workload = { metadata: { generation: 1 }, spec: { replicas: 1 }, status: { observedGeneration: 1, readyReplicas: 0 } };
+  const get = jest.fn().mockResolvedValueOnce(nodes).mockResolvedValueOnce(workload);
+  const publish = jest.fn().mockResolvedValue({});
+  const options = { clusterName: 'test', namespace: 'default', deploymentName: 'app', get, publish };
+  await collectAndPublish(options);
+  expect(get).toHaveBeenCalledWith('/apis/apps/v1/namespaces/default/deployments/app');
+  expect(publish.mock.calls[0][0].MetricData.map((item) => item.Value)).toEqual([1, 0]);
+  await expect(collectAndPublish({ ...options, get: jest.fn().mockRejectedValue(new Error('api unavailable')) })).rejects.toThrow('api unavailable');
+  const healthyGet = jest.fn().mockResolvedValueOnce(nodes).mockResolvedValueOnce(workload);
+  await expect(collectAndPublish({ ...options, get: healthyGet, publish: jest.fn().mockRejectedValue(new Error('publish failed')) })).rejects.toThrow('publish failed');
+});
+
+test('requires the current deployment generation and all desired replicas', () => {
+  const deployment = {
+    metadata: { generation: 2 },
+    spec: { replicas: 2 },
+    status: { observedGeneration: 2, readyReplicas: 2, updatedReplicas: 2, availableReplicas: 2 },
+  };
+  expect(deploymentReadiness(deployment)).toBe(true);
+  for (const field of ['readyReplicas', 'updatedReplicas', 'availableReplicas']) {
+    expect(deploymentReadiness({ ...deployment, status: { ...deployment.status, [field]: 1 } })).toBe(false);
+  }
+  expect(deploymentReadiness({ ...deployment, status: { ...deployment.status, observedGeneration: 1 } })).toBe(false);
+  expect(deploymentReadiness({ ...deployment, spec: { replicas: 0 } })).toBe(false);
+  expect(deploymentReadiness({ ...deployment, status: {} })).toBe(false);
+});

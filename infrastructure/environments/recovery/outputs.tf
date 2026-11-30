@@ -38,6 +38,10 @@ output "eks_cluster_name" {
   value = module.eks_cluster.cluster_name
 }
 
+output "cluster_readiness_role_arn" {
+  value = var.enable_cluster_readiness ? module.cluster_readiness[0].role_arn : null
+}
+
 output "eks_cluster_endpoint" {
   value = module.eks_cluster.cluster_endpoint
 }

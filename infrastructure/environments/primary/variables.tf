@@ -3,6 +3,32 @@ variable "project_name" {
   type        = string
 }
 
+variable "enable_cluster_readiness" {
+  description = "Create Kubernetes readiness alarms and an IRSA publisher role."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_cluster_readiness || var.enable_alert_notifications
+    error_message = "Kubernetes readiness monitoring requires alert notifications."
+  }
+}
+
+variable "cluster_readiness_namespace" {
+  type    = string
+  default = "default"
+}
+
+variable "cluster_readiness_service_account" {
+  description = "Must match the readiness verifier service account rendered by Helm."
+  type        = string
+  default     = "dr-demo-app-dr-demo-app-readiness"
+}
+
+variable "cluster_readiness_runbook_url" {
+  type    = string
+  default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/cluster-readiness-alerts.md"
+}
+
 variable "aws_region" {
   description = "AWS region for this environment."
   type        = string

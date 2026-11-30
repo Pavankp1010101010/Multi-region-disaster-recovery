@@ -102,6 +102,13 @@ jobs:
           terraform init -backend=false
           terraform test
 
+      - name: Test Kubernetes readiness alarms
+        if: matrix.working_directory == 'infrastructure/environments/primary'
+        working-directory: infrastructure/modules/cluster-readiness
+        run: |
+          terraform init -backend=false
+          terraform test
+
   security-scan:
     name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest
@@ -137,3 +144,4 @@ jobs:
           helm template dr-check "$chart" --set image.repository=example --set image.tag=v3 --set-string image.digest= | grep -F 'image: "example:v3"'
           digest="sha256:$(printf 'a%.0s' {1..64})"
           helm template dr-check "$chart" --set image.repository=example --set "image.digest=$digest" | grep -F "image: \"example@$digest\""
+          helm template dr-check "$chart" --set image.repository=example --set clusterReadiness.enabled=true --set clusterReadiness.clusterName=example --set clusterReadiness.awsRegion=us-east-1 --set clusterReadiness.roleArn=arn:aws:iam::123456789012:role/example | grep -F 'kind: CronJob'

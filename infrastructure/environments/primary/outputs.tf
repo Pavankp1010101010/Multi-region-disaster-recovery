@@ -62,6 +62,10 @@ output "alert_topic_arn" {
   value = var.enable_alert_notifications ? module.alert_notifications[0].topic_arn : null
 }
 
+output "cluster_readiness_role_arn" {
+  value = var.enable_cluster_readiness ? module.cluster_readiness[0].role_arn : null
+}
+
 output "readiness_health_check_ids" {
   value = var.enable_readiness_observability ? module.readiness_observability[0].health_check_ids : {}
 }

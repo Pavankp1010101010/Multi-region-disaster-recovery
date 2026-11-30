@@ -16,13 +16,14 @@ variables {
   source_bucket              = "example-source"
   destination_bucket         = "example-destination"
   repository_name            = "example-app"
+  cluster_name               = "example-recovery"
   readiness_health_check_ids = { primary = "health-1", recovery = "health-2" }
 }
 
 run "overview_metrics" {
   command = plan
   assert {
-    condition     = length(jsondecode(aws_cloudwatch_dashboard.recovery.dashboard_body).widgets) == 9
+    condition     = length(jsondecode(aws_cloudwatch_dashboard.recovery.dashboard_body).widgets) == 10 && jsondecode(aws_cloudwatch_dashboard.recovery.dashboard_body).widgets[9].properties.metrics[0][1] == "NodesReady"
     error_message = "The overview must include readiness, targets, nodes, database, S3, image and request widgets."
   }
   assert {

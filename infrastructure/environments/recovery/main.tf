@@ -147,6 +147,21 @@ module "service_observability" {
   latency_threshold_seconds   = var.service_latency_threshold_seconds
 }
 
+module "cluster_readiness" {
+  count  = var.enable_cluster_readiness ? 1 : 0
+  source = "../../modules/cluster-readiness"
+
+  project_name         = var.project_name
+  environment          = var.environment_role
+  cluster_name         = module.eks_cluster.cluster_name
+  oidc_provider_arn    = module.eks_cluster.oidc_provider_arn
+  oidc_provider_url    = module.eks_cluster.oidc_provider_url
+  namespace            = var.cluster_readiness_namespace
+  service_account_name = var.cluster_readiness_service_account
+  alert_topic_arn      = module.alert_notifications[0].topic_arn
+  runbook_url          = var.cluster_readiness_runbook_url
+}
+
 module "s3_replication_observability" {
   count  = var.enable_s3_replication_observability ? 1 : 0
   source = "../../modules/s3-replication-observability"
@@ -185,5 +200,6 @@ module "recovery_dashboard" {
   source_bucket              = data.terraform_remote_state.primary.outputs.s3_bucket_name
   destination_bucket         = module.s3_storage.bucket_name
   repository_name            = module.ecr_repository.repository_name
+  cluster_name               = module.eks_cluster.cluster_name
   readiness_health_check_ids = try(data.terraform_remote_state.primary.outputs.readiness_health_check_ids, {})
 }

@@ -9,6 +9,12 @@ image:
 
 replicaCount: 1
 
+clusterReadiness:
+  enabled: false
+  clusterName: ""
+  awsRegion: ""
+  roleArn: ""
+
 region:
   name: "unknown"   # surfaced in /api/meta and heartbeat source, e.g. "primary" or "recovery"
 

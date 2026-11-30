@@ -44,6 +44,11 @@ variable "repository_name" {
   type = string
 }
 
+variable "cluster_name" {
+  type    = string
+  default = ""
+}
+
 variable "readiness_health_check_ids" {
   type = map(string)
   validation {
@@ -156,7 +161,20 @@ resource "aws_cloudwatch_dashboard" "recovery" {
             [".", "HTTPCode_Target_5XX_Count", ".", ".", ".", "."]
           ]
         }
-      }
+      },
+      {
+        type = "metric", x = 0, y = 27, width = 12, height = 6
+        properties = {
+          title  = "Kubernetes readiness (1 = ready)"
+          region = data.aws_region.current.name
+          stat   = "Minimum"
+          period = 60
+          metrics = [
+            ["MultiRegionDR/ClusterReadiness", "NodesReady", "ClusterName", var.cluster_name],
+            [".", "DeploymentReady", ".", "."]
+          ]
+        }
+      },
     ]
   })
 }

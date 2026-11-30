@@ -27,12 +27,14 @@ This project is portfolio/demonstration-scale. Being explicit about its limitati
 - Recovery Terraform reads primary environment state to configure the database replica and backup replication. If that state or its backend is unavailable during a primary-region outage, a fresh recovery apply may be blocked; recovery of the state backend and a primary-independent apply have not been demonstrated.
 - Optional external `/readyz` checks use Route 53 health-check metrics and alarms in `us-east-1`, with notifications in that region. They cannot be relied on during a regional outage affecting that monitoring path and do not verify all pods or recovery dependencies.
 - Optional recovery image monitoring depends on scheduled GitHub Actions, OIDC, ECR and CloudWatch. Missing metrics trigger an alarm, but can indicate a verifier or GitHub outage rather than an unavailable image. A successful metadata lookup does not prove image layers can be pulled or that a deployment starts.
+- Kubernetes readiness monitoring requires an in-cluster scheduled verifier and CloudWatch access. Missing telemetry alarms but does not identify whether the workload or the monitoring path failed. Node readiness and the selected deployment's replica status do not prove data integrity or writable recovery.
 
 ## Cost and infrastructure
 
 - A warm standby in two regions, with EKS, RDS, cross-region replication, and data transfer, is not free, even at reduced capacity. This project documents actual observed costs rather than only estimates once real exercises have run.
 - This project does not implement a hard automated spending cap. Budget alerts are notifications; they do not stop resource creation or billing by themselves.
 - The release workflow gates automatic image promotion on tests, scanning, and cross-region image availability. Direct changes to GitOps configuration or privileged branch pushes can bypass this workflow unless appropriate GitHub branch protections are configured.
+- The default Kubernetes version is not a permanent support guarantee. Check the [EKS version lifecycle](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html) before deploying, budget for extended support where applicable, and plan tested upgrades; AWS can automatically upgrade clusters after extended support ends.
 
 ## What this project intentionally does not cover
 
