@@ -10,11 +10,12 @@ See [PROJECT_PLAN.md](../../PROJECT_PLAN.md) for the full rationale, staged chec
 flowchart TB
     Users((Users))
 
-    subgraph DNS["DNS / Traffic Layer"]
-        R53["Amazon Route 53<br/>Health Checks + Failover Routing"]
+    subgraph Traffic["Traffic Layer"]
+        SWITCH["Operator-selected regional endpoint<br/>(exercise)"]
+        R53["Optional future DNS failover<br/>(not implemented)"]
     end
 
-    Users --> R53
+    Users --> SWITCH
 
     subgraph Primary["Primary Region (example: us-east-1)"]
         direction TB
@@ -40,8 +41,9 @@ flowchart TB
         EKS2 --> S32
     end
 
-    R53 -- "normal traffic" --> ALB1
-    R53 -. "failover traffic" .-> ALB2
+    SWITCH -- "normal test traffic" --> ALB1
+    SWITCH -. "recovery test traffic" .-> ALB2
+    R53 -. "future routing design" .-> SWITCH
 
     RDS1 -- "async replication" --> RDS2
     S31 -- "cross-region replication" --> S32
@@ -65,7 +67,7 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     actor Op as Operator
-    participant R53 as Route 53
+    participant Client as Test client
     participant Pri as Primary Region
     participant Rec as Recovery Region
     participant DB as Database Replica
@@ -77,9 +79,10 @@ sequenceDiagram
     Op->>DB: Promote read replica to standalone primary
     Op->>Rec: Update application configuration to use promoted DB
     Op->>Rec: Verify application health and data integrity
-    Op->>R53: Trigger/confirm failover routing to recovery region
-    R53->>Rec: Route traffic to recovery region
-    Op->>Rec: Verify service externally, record timestamps (RTO/RPO)
+    Op->>Client: Direct test traffic to recovery endpoint
+    Client->>Rec: Verify service externally
+    Op->>Rec: Record endpoint recovery time and data point
+    Note over Op,Client: DNS failover and resolver caching are not tested
     Note over Op,Rec: Failback is a separate, deliberate, manually planned operation
 ```
 
@@ -87,8 +90,8 @@ sequenceDiagram
 
 - **Warm standby:** the recovery region keeps its network, cluster, and deployment configuration ready, running at reduced capacity to control cost, rather than being fully cold or fully hot.
 - **Data protection is layered:** cross-region database replication provides low RPO; independent backups provide a second, decoupled recovery path in case replication itself is affected.
-- **Traffic failover:** Route 53 health checks and failover routing records direct users to the healthy region. The exact health-check and routing configuration should be adapted to the reader's own domain and DNS provider.
-- **Everything shown here is parameterized in code** (Terraform variables, Helm values, CI environment inputs) — region names, account identifiers, and domain names are not hardcoded, so this design can be reused against a different AWS account, region pair, or domain.
+- **Traffic failover:** the planned exercise switches a test client between regional endpoints. The deployed Route 53 health checks monitor readiness but do not switch traffic. Domain-backed DNS failover is a future, unverified design.
+- **Configuration:** Terraform, Helm and CI inputs are parameterized for other accounts and regions; the optional future DNS routing is not implemented in the repository.
 - **Reduced capacity in recovery region:** node counts, replica counts, and instance sizes are intentionally smaller in the recovery region until a failover is declared, then scaled up as part of the runbook.
 
 ## 4. Where to look next

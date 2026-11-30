@@ -204,6 +204,12 @@ A stage is complete only when its checkpoint can be demonstrated. Files existing
 
 ### Stage 8 — Write and rehearse failover
 
+**Current exercise decision:** use an operator-directed switch between regional
+endpoints. This can measure endpoint-based recovery but does not demonstrate
+DNS failover, a stable public hostname, or resolver-cache behavior. The
+original DNS portion of the checkpoint remains unverified until a separate
+domain-backed exercise.
+
 - **8.1:** Define disaster declaration criteria, operator authority, and deployment freeze steps.
 - **8.2:** Confirm replica status/lag and record the recovery data point.
 - **8.3:** Promote the database replica or follow the selected restore procedure.
@@ -277,4 +283,3 @@ These are intentionally open. Resolve them in Stage 0/1 rather than silently ass
 ## 10. First action when resuming
 
 Start at **Stage 0**, not by provisioning EKS. Review the project scope and answer the open decisions above, beginning with account/environment, region pair, and acceptable cost. Then finalize the architecture and add the Stage 0 safety/scope document before creating cloud resources.
-

@@ -15,7 +15,12 @@ This project is portfolio/demonstration-scale. Being explicit about its limitati
 ## DNS and traffic failover
 
 - DNS failover is bounded by record TTLs and real-world resolver/client caching behavior, which this project cannot fully control or eliminate — only minimize and document (see [0003-dns-failover-approach.md](0003-dns-failover-approach.md)).
-- Health-check-driven failover trades false-positive risk (failing over on a transient blip) against false-negative risk (not failing over fast enough); the chosen thresholds are a judgment call, not a guarantee.
+- A future health-check-driven failover would trade false-positive risk
+  against false-negative risk. The existing health checks are monitoring
+  only and do not control traffic.
+- The current exercise uses operator-selected regional endpoints, not a stable
+  DNS name or failover routing. DNS switching, client caching and automatic
+  failback prevention remain unimplemented and unverified.
 
 ## Data protection boundaries
 
