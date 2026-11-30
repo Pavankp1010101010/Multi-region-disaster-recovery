@@ -204,11 +204,11 @@ A stage is complete only when its checkpoint can be demonstrated. Files existing
 
 ### Stage 8 — Write and rehearse failover
 
-**Current exercise decision:** use an operator-directed switch between regional
-endpoints. This can measure endpoint-based recovery but does not demonstrate
-DNS failover, a stable public hostname, or resolver-cache behavior. The
-original DNS portion of the checkpoint remains unverified until a separate
-domain-backed exercise.
+**Current exercise decision:** use an operator-directed switch between isolated
+regional services through private Kubernetes port-forwards. This can measure
+the private recovery path but does not demonstrate public endpoint routing,
+DNS failover, a stable public hostname, or resolver-cache behavior. Those
+portions of the checkpoint remain unverified until separately exercised.
 
 - **8.1:** Define disaster declaration criteria, operator authority, and deployment freeze steps.
 - **8.2:** Confirm replica status/lag and record the recovery data point.

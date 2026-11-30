@@ -9,11 +9,14 @@ Once the recovery region is verified healthy, traffic must be redirected from th
 
 ## Decision
 
-For the current controlled exercise, use an **operator-directed switch between
-the two regional application endpoints**. This does not provide a stable
-client hostname, automatic DNS failover, or evidence about resolver caching.
-The operator must first freeze writes, declare the exercise and verify the
-recovery region before directing test traffic there.
+For the isolated controlled exercise, use an **operator-directed switch
+between private application services through Kubernetes port-forwards**.
+The existing public endpoints remain attached to the existing databases and
+are not switched for this exercise. Port-forwards traverse the Kubernetes API;
+they do not verify the public application endpoints, load balancer routing, a
+stable client hostname, DNS failover, or resolver caching. The operator must
+first freeze writes, declare the exercise and verify the recovery region
+before directing test traffic there.
 
 An eventual real DNS implementation requires an operator-controlled domain,
 a delegated hosted zone and a separately designed traffic policy. Route 53
@@ -25,9 +28,9 @@ prevent unsafe automatic failback.
 
 ## Consequences
 
-- The endpoint exercise measures an operator-directed recovery path, **not**
-  real DNS failover or client/resolver caching. The original DNS checkpoint
-  remains unverified until a separate domain-backed exercise.
+- The private exercise can measure its operator-directed recovery path, but
+  not public endpoint recovery, real DNS failover, or client/resolver caching.
+  Those checkpoints remain unverified until separately exercised.
 - Readers can adapt the project to their own domain, but no domain or hosted
   zone is provided by this project.
 - External readiness checks monitor endpoints; they do not themselves switch

@@ -11,7 +11,7 @@ flowchart TB
     Users((Users))
 
     subgraph Traffic["Traffic Layer"]
-        SWITCH["Operator-selected regional endpoint<br/>(exercise)"]
+        SWITCH["Operator-selected regional endpoint<br/>(deployed services)"]
         R53["Optional future DNS failover<br/>(not implemented)"]
     end
 
@@ -41,8 +41,8 @@ flowchart TB
         EKS2 --> S32
     end
 
-    SWITCH -- "normal test traffic" --> ALB1
-    SWITCH -. "recovery test traffic" .-> ALB2
+    SWITCH -- "primary endpoint" --> ALB1
+    SWITCH -. "recovery endpoint" .-> ALB2
     R53 -. "future routing design" .-> SWITCH
 
     RDS1 -- "async replication" --> RDS2
@@ -60,6 +60,24 @@ flowchart TB
     GH -- "publishes images" --> ECR1
     ARGOCD -- "deploys app config" --> EKS1
     ARGOCD -- "deploys app config" --> EKS2
+```
+
+The isolated rehearsal uses a different, private path and separate database
+instances; it does not redirect the public ALBs shown above:
+
+```mermaid
+flowchart LR
+    Operator["Operator test client"]
+    PrimaryAPI["Primary Kubernetes API<br/>port-forward"]
+    RecoveryAPI["Recovery Kubernetes API<br/>port-forward"]
+    PrimaryApp["Private primary rehearsal service"]
+    RecoveryApp["Private recovery rehearsal service"]
+    Source[("Isolated restored source")]
+    Replica[("Isolated recovery replica")]
+
+    Operator --> PrimaryAPI --> PrimaryApp --> Source
+    Operator -. "manual switch" .-> RecoveryAPI --> RecoveryApp --> Replica
+    Source -- "async replication until promotion" --> Replica
 ```
 
 ## 2. Failover sequence
@@ -80,9 +98,9 @@ sequenceDiagram
     Op->>Rec: Update application configuration to use promoted DB
     Op->>Rec: Verify application health and data integrity
     Op->>Client: Direct test traffic to recovery endpoint
-    Client->>Rec: Verify service externally
-    Op->>Rec: Record endpoint recovery time and data point
-    Note over Op,Client: DNS failover and resolver caching are not tested
+    Client->>Rec: Verify private service through Kubernetes port-forward
+    Op->>Rec: Record private-path recovery time and data point
+    Note over Op,Client: Public endpoint routing, DNS failover and resolver caching are not tested
     Note over Op,Rec: Failback is a separate, deliberate, manually planned operation
 ```
 
@@ -90,7 +108,7 @@ sequenceDiagram
 
 - **Warm standby:** the recovery region keeps its network, cluster, and deployment configuration ready, running at reduced capacity to control cost, rather than being fully cold or fully hot.
 - **Data protection is layered:** cross-region database replication provides low RPO; independent backups provide a second, decoupled recovery path in case replication itself is affected.
-- **Traffic failover:** the planned exercise switches a test client between regional endpoints. The deployed Route 53 health checks monitor readiness but do not switch traffic. Domain-backed DNS failover is a future, unverified design.
+- **Traffic failover:** the planned isolated exercise switches a test client between private services using Kubernetes port-forwards. The diagram above shows the separately deployed public ALBs, which are not switched by this exercise. The deployed Route 53 health checks monitor readiness but do not switch traffic. Public endpoint recovery and domain-backed DNS failover remain unverified.
 - **Configuration:** Terraform, Helm and CI inputs are parameterized for other accounts and regions; the optional future DNS routing is not implemented in the repository.
 - **Reduced capacity in recovery region:** node counts, replica counts, and instance sizes are intentionally smaller in the recovery region until a failover is declared, then scaled up as part of the runbook.
 
