@@ -11,6 +11,21 @@ region:
 
 replicaCount: 2
 
+# Primary writes: schema migration, seed data, and the heartbeat writer all
+# run here, against the writable primary RDS instance.
+app:
+  autoMigrate: "true"
+  seedData: "true"
+  enableHeartbeat: "true"
+
+bundledPostgres:
+  enabled: false
+
+# Must match the Kubernetes Secret name created from this environment's
+# db_secret_arn output (see platform/README.md "Connecting the app to RDS").
+externalDatabase:
+  secretName: "dr-demo-db-credentials"
+
 ingress:
   enabled: true
   annotations:

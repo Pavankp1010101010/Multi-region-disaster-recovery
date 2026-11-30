@@ -64,11 +64,31 @@ spec:
                   name: {{ include "dr-demo-app.postgresFullname" . }}
                   key: postgres-password
             {{- else }}
-            - name: DATABASE_URL
+            - name: PGHOST
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.externalDatabase.secretName }}
-                  key: database-url
+                  key: host
+            - name: PGPORT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.externalDatabase.secretName }}
+                  key: port
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.externalDatabase.secretName }}
+                  key: username
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.externalDatabase.secretName }}
+                  key: database
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.externalDatabase.secretName }}
+                  key: password
             {{- end }}
           livenessProbe:
             httpGet:

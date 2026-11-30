@@ -43,7 +43,33 @@ kubectl --context <primary|recovery> apply -n argocd -f https://raw.githubuserco
 
 Verify: `kubectl --context <primary|recovery> -n argocd get pods`
 
-### 3. Deploy the application via Argo CD
+### 3. Connecting the app to RDS
+
+Both environments' Helm values now point at a real RDS database (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). Create that Kubernetes Secret once per cluster, from each environment's Terraform outputs — never commit these values:
+
+```powershell
+# Primary cluster: has its own full connection details including password.
+$secret = aws secretsmanager get-secret-value --secret-id <primary db_secret_arn output> --region <primary-region> --query SecretString --output text | ConvertFrom-Json
+kubectl --context primary create secret generic dr-demo-db-credentials `
+  --from-literal=host=$($secret.host) `
+  --from-literal=port=$($secret.port) `
+  --from-literal=database=$($secret.database) `
+  --from-literal=username=$($secret.username) `
+  --from-literal=password=$($secret.password)
+
+# Recovery cluster: its own secret has no password (a read replica shares the
+# primary's master credentials) — reuse the primary's password with the
+# replica's own host/port.
+$replicaSecret = aws secretsmanager get-secret-value --secret-id <recovery db_secret_arn output> --region <recovery-region> --query SecretString --output text | ConvertFrom-Json
+kubectl --context recovery create secret generic dr-demo-db-credentials `
+  --from-literal=host=$($replicaSecret.host) `
+  --from-literal=port=$($replicaSecret.port) `
+  --from-literal=database=$($replicaSecret.database) `
+  --from-literal=username=$($replicaSecret.username) `
+  --from-literal=password=$($secret.password)
+```
+
+### 4. Deploy the application via Argo CD
 
 Apply the `Application` manifest for this cluster from [platform/gitops/](../gitops/README.md) — Argo CD then pulls the Helm chart from this repository and keeps the cluster in sync automatically.
 

@@ -64,8 +64,10 @@ bundledPostgres:
       memory: 256Mi
 
 # Used instead of bundledPostgres once a real (e.g. RDS) database is
-# available. The referenced Secret must contain a "database-url" key.
+# available. The referenced Kubernetes Secret must contain these keys:
+# host, port, database, username, password (matching the structure of the
+# AWS Secrets Manager secret created by infrastructure/modules/rds-postgres).
 externalDatabase:
   secretName: ""
 
-dbSsl: "false"
+dbSsl: "true"

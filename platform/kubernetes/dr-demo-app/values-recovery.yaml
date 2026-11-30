@@ -19,6 +19,31 @@ replicaCount: 1
 podDisruptionBudget:
   enabled: false
 
+# Critical: the recovery region's RDS instance is a read replica until a
+# failover is declared and it is explicitly promoted (see
+# docs/decisions/0002-database-recovery-method.md). It rejects any write.
+# AUTO_MIGRATE/SEED_DATA/ENABLE_HEARTBEAT must stay disabled here — all three
+# would otherwise attempt a write against a read-only database and fail the
+# pod. After a real failover promotion, these should be flipped to match
+# values-primary.yaml as part of the failover runbook (Stage 8), not by
+# editing this file preemptively.
+app:
+  autoMigrate: "false"
+  seedData: "false"
+  enableHeartbeat: "false"
+
+bundledPostgres:
+  enabled: false
+
+# Must match the Kubernetes Secret name created from this environment's
+# db_secret_arn output (see platform/README.md "Connecting the app to RDS").
+# Unlike the primary's secret, the replica's Secrets Manager entry has no
+# password field (it shares the primary's master credentials) — the
+# Kubernetes Secret must be assembled using the primary's password, see
+# platform/README.md.
+externalDatabase:
+  secretName: "dr-demo-db-credentials"
+
 ingress:
   enabled: true
   annotations:
