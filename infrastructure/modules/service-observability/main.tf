@@ -175,12 +175,14 @@ resource "aws_cloudwatch_dashboard" "service" {
       {
         type = "metric", x = 12, y = 2, width = 12, height = 6
         properties = {
-          title  = "Request count and server errors"
+          title  = "Requests and target responses"
           region = data.aws_region.current.name
           period = 300
           stat   = "Sum"
           metrics = [
             ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", local.dimensions.LoadBalancer, "TargetGroup", local.dimensions.TargetGroup],
+            [".", "HTTPCode_Target_2XX_Count", ".", ".", ".", "."],
+            [".", "HTTPCode_Target_4XX_Count", ".", ".", ".", "."],
             [".", "HTTPCode_Target_5XX_Count", ".", ".", ".", "."],
             [".", "HTTPCode_ELB_5XX_Count", "LoadBalancer", local.dimensions.LoadBalancer]
           ]

@@ -54,6 +54,11 @@ run "alarm_configuration" {
     condition     = length(jsondecode(aws_cloudwatch_dashboard.service.dashboard_body).widgets) == 4
     error_message = "The service dashboard must include health, errors, request and latency widgets."
   }
+
+  assert {
+    condition     = contains([for metric in jsondecode(aws_cloudwatch_dashboard.service.dashboard_body).widgets[2].properties.metrics : metric[1]], "HTTPCode_Target_2XX_Count")
+    error_message = "The request dashboard must include successful target responses."
+  }
 }
 
 run "invalid_latency" {

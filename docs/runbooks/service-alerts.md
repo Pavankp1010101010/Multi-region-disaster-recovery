@@ -12,7 +12,7 @@ capacity or recovery workflow is ready.
    The alarm uses the maximum target count and does not alert merely because
    one availability zone has fewer healthy targets.
 2. For server errors, compare ALB-generated 5xx and target-generated 5xx with
-   request counts. Check application logs, dependency health and recent
+   request counts and target 2xx/4xx responses. Check application logs, dependency health and recent
    deployment changes. The alarm counts 5xx responses; it does not measure
    all user-visible failures or 4xx responses.
 3. For latency, inspect response-time p95 alongside request volume and backend
