@@ -10,8 +10,11 @@ networking accordingly.
 Two RDS instances, storage, backups, cross-region transfer and KMS use incur
 charges. Application endpoints and their load balancers, if created for an
 exercise, add further charges. The source and promoted recovery instance
-retain automated backups for seven days. A budget notification is not a
-spending cap.
+retain automated backups for seven days by default. Some account plans limit
+retention to one day; `backup_retention_days` can be reduced if required,
+but that substantially shortens the recovery window. Retain the manual source
+snapshot and review independent backups; a short-lived rehearsal is not a
+production backup strategy. A budget notification is not a spending cap.
 
 ## Preparation
 

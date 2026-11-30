@@ -11,6 +11,8 @@ recovery_vpc_id                = "<recovery-vpc-id>"
 recovery_client_security_group_id = "<recovery-client-security-group>"
 recovery_kms_key_arn           = "<recovery-region-kms-key-arn>"
 instance_class                 = "db.t3.micro"
+# Defaults to 7. A lower value reduces recovery history; use only if required.
+backup_retention_days             = 7
 
 # Promotion is irreversible. Only change after freezing the isolated source.
 promote_recovery = false

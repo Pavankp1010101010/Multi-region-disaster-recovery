@@ -43,6 +43,7 @@ variables {
   recovery_vpc_id                   = "vpc-recovery"
   recovery_client_security_group_id = "sg-recovery-client"
   recovery_kms_key_arn              = "arn:aws:kms:us-west-2:123456789012:key/example"
+  backup_retention_days             = 7
 }
 
 run "isolated_defaults" {
@@ -96,6 +97,26 @@ run "same_region_rejected" {
     recovery_region = "us-east-1"
   }
   expect_failures = [var.recovery_region]
+}
+
+run "zero_retention_rejected" {
+  command = plan
+  variables {
+    backup_retention_days = 0
+  }
+  expect_failures = [var.backup_retention_days]
+}
+
+run "account_limited_retention" {
+  command = plan
+  variables {
+    backup_retention_days = 1
+    promote_recovery      = true
+  }
+  assert {
+    condition     = aws_db_instance.source.backup_retention_period == 1 && aws_db_instance.recovery.backup_retention_period == 1
+    error_message = "An explicitly selected one-day account limit must apply to the source and promoted recovery instance."
+  }
 }
 
 run "promotion_configuration" {

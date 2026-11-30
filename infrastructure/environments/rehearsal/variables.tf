@@ -46,6 +46,16 @@ variable "instance_class" {
   default = "db.t3.micro"
 }
 
+variable "backup_retention_days" {
+  description = "Automated backup retention for the source and promoted recovery database. Use at least seven days where the account permits."
+  type        = number
+  default     = 7
+  validation {
+    condition     = var.backup_retention_days >= 1 && var.backup_retention_days <= 35 && floor(var.backup_retention_days) == var.backup_retention_days
+    error_message = "Backup retention must be a whole number between 1 and 35 days."
+  }
+}
+
 variable "promote_recovery" {
   description = "Promote the isolated recovery replica; inspect the plan and freeze exercise writes first. Irreversible."
   type        = bool

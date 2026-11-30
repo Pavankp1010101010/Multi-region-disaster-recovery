@@ -72,7 +72,7 @@ resource "aws_db_instance" "source" {
   vpc_security_group_ids     = [aws_security_group.source.id]
   publicly_accessible        = false
   storage_encrypted          = true
-  backup_retention_period    = 7
+  backup_retention_period    = var.backup_retention_days
   deletion_protection        = var.deletion_protection
   skip_final_snapshot        = false
   final_snapshot_identifier  = "${var.rehearsal_name}-source-final"
@@ -98,7 +98,7 @@ resource "aws_db_instance" "recovery" {
   publicly_accessible        = false
   storage_encrypted          = true
   kms_key_id                 = var.recovery_kms_key_arn
-  backup_retention_period    = var.promote_recovery ? 7 : null
+  backup_retention_period    = var.promote_recovery ? var.backup_retention_days : null
   deletion_protection        = var.deletion_protection
   skip_final_snapshot        = false
   final_snapshot_identifier  = "${var.rehearsal_name}-recovery-final"
