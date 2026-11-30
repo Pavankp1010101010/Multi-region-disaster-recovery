@@ -10,7 +10,7 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Stage 0 (scope and safety), Stage 1 (design decisions and architecture), Stage 2 (demo application), Stage 3 (Terraform foundations), Stage 4 (EKS clusters, GitOps application deployment), and Stage 5 (RDS cross-region replication, independent backups, ECR replication) are complete and verified live. The application runs against a real, replicated PostgreSQL database in both regions, cross-region database and container-image replication are demonstrated working, and an independent backup restore has been tested successfully. Stage 6 (CI/CD security: OIDC-based deployment, automated scanning) is next.
+Stage 0 (scope and safety), Stage 1 (design decisions and architecture), Stage 2 (demo application), Stage 3 (Terraform foundations), Stage 4 (EKS clusters, GitOps application deployment), and Stage 5 (RDS cross-region replication, independent backups, ECR replication, S3 object storage replication) are complete and verified live. The application runs against a real, replicated PostgreSQL database and S3 object storage in both regions — including a genuine application-level file upload/list/download workflow authenticated purely via IRSA — with cross-region database, image, and object replication all demonstrated working end-to-end, and an independent backup restore tested successfully. Stage 6 (CI/CD security: OIDC-based deployment, automated scanning) is next.
 
 ## Start here
 
