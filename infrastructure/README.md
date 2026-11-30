@@ -17,6 +17,7 @@ infrastructure/
 │   ├── rds-postgres/       # RDS PostgreSQL primary or cross-region read replica
 │   ├── s3-storage/         # Versioned, encrypted S3 bucket with optional cross-region replication and app IRSA access
 │   ├── alert-notifications/ # Regional encrypted SNS topic and email subscriptions
+│   ├── replica-observability/ # Recovery RDS replica lag and missing-data alarms
 │   └── budget-alert/       # AWS Budgets cost notification
 └── environments/
     ├── primary/             # Primary region root module (all of the above except rds-postgres/s3-storage replica/destination mode)
@@ -68,6 +69,8 @@ Set `enable_db_backup_replication = true` in the recovery environment to replica
 For automated image releases, set `enable_github_actions_identity`, `github_repository`, and `github_branch` in the primary environment. The OIDC provider is account-wide: set `manage_github_oidc_provider = true` only if no other stack owns it. After applying, configure the GitHub Actions repository variables described in [platform/gitops/README.md](../platform/gitops/README.md). Never commit account-specific role ARNs or credentials.
 
 For regional alarm notifications, set `enable_alert_notifications = true` and supply `alert_notification_emails` in each environment's local `terraform.tfvars`, then plan and apply each environment. Confirm the SNS subscription email for **each** region; pending subscriptions do not receive notifications. The `alert_topic_arn` output identifies the destination for alarms named `<project_name>-<environment_role>-*` in the same region and account. This sets up notification delivery only: it does not create alarms or dashboards. Test actual alarm actions and confirm email delivery before relying on alerts. SNS, its customer-managed KMS keys and CloudWatch alarms incur charges. Keep email addresses and Terraform state private.
+
+To monitor the recovery read replica, enable `enable_replica_observability` in the recovery environment after enabling regional notifications. It creates two CloudWatch alarms: sustained lag above the configurable threshold (or missing data), and a negative/unavailable lag value. Customize `replica_alert_runbook_url` for your fork and tune `replica_lag_threshold_seconds` to your operational needs. See the [replica alert runbook](../docs/runbooks/replica-alerts.md). These alarms do not validate recovery readiness or guarantee RPO, and incur CloudWatch alarm charges.
 
 Every `*.tfvars`, `backend.hcl`, and `.terraform/` directory is gitignored — only the `.example` templates are committed, so this project stays generic and safe to fork into any AWS account.
 

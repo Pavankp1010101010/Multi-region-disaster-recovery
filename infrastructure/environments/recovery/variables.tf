@@ -156,3 +156,26 @@ variable "alert_notification_emails" {
   type        = set(string)
   default     = []
 }
+
+variable "enable_replica_observability" {
+  description = "Create recovery database replica-lag alarms; requires regional alert notifications."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_replica_observability || var.enable_alert_notifications
+    error_message = "Replica observability requires enable_alert_notifications."
+  }
+}
+
+variable "replica_lag_threshold_seconds" {
+  description = "Replica lag warning threshold in seconds; not an RPO guarantee."
+  type        = number
+  default     = 300
+}
+
+variable "replica_alert_runbook_url" {
+  description = "HTTPS URL for the replica alert runbook; customize for your deployment."
+  type        = string
+  default     = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/replica-alerts.md"
+}

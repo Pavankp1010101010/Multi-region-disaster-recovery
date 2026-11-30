@@ -119,3 +119,15 @@ module "alert_notifications" {
   environment         = var.environment_role
   notification_emails = var.alert_notification_emails
 }
+
+module "replica_observability" {
+  count  = var.enable_replica_observability ? 1 : 0
+  source = "../../modules/replica-observability"
+
+  project_name           = var.project_name
+  environment            = var.environment_role
+  db_instance_identifier = module.rds.db_instance_identifier
+  alert_topic_arn        = module.alert_notifications[0].topic_arn
+  runbook_url            = var.replica_alert_runbook_url
+  lag_threshold_seconds  = var.replica_lag_threshold_seconds
+}

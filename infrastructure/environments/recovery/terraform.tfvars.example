@@ -23,3 +23,8 @@ db_replicated_backup_retention_days = 7
 # Email subscriptions require confirmation and the KMS key adds cost.
 enable_alert_notifications = false
 alert_notification_emails = ["you@example.com"]
+
+# Requires alert notifications above. Tune the threshold and runbook URL for your deployment.
+enable_replica_observability  = false
+replica_lag_threshold_seconds = 300
+# replica_alert_runbook_url = "https://example.com/your-replica-runbook"
