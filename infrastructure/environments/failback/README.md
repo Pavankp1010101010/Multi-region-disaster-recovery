@@ -76,6 +76,31 @@ application traffic returns. `aws s3 sync` alone does not preserve version
 history or prove deletion equivalence. If that plan has not been completed,
 do not claim a complete application failback.
 
+For a bounded, **read-only** starting inventory, the application package
+provides an S3 version comparison script. After installing its existing
+dependencies, run it from `application/` with the recovery bucket as source,
+the intended primary-side bucket as destination, and a non-empty exercise
+prefix:
+
+```powershell
+$inventory = node .\scripts\compare-s3-versions.js `
+  --source-bucket <recovery-bucket> --source-region <recovery-region> `
+  --destination-bucket <primary-bucket> --destination-region <primary-region> `
+  --prefix <exercise-prefix>
+if ($LASTEXITCODE -ne 0) { throw "S3 inventory failed; do not reconcile." }
+$inventory | Set-Content -Encoding utf8 <private-ignored-output-path>
+```
+
+The script requires versioning enabled on both buckets and permission to read
+bucket versioning and list object versions. It includes versions and delete
+markers under the prefix and refuses inventories exceeding 10,000 entries
+per bucket. Outputs contain bucket names, keys and version IDs: keep them
+private and never commit them. Freeze object writers throughout inventory and
+reconciliation; a listing is not an atomic snapshot. Matching ETag and size
+are only metadata, not content-integrity or history proof. The script does
+not copy, delete or resolve conflicts; review and perform those actions
+separately. This helper has not yet been executed against live buckets.
+
 ## Cleanup
 
 Keep both source and copied snapshots until the restored data and evidence
