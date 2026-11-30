@@ -19,10 +19,10 @@ This project is portfolio/demonstration-scale. Being explicit about its limitati
 
 ## Data protection boundaries
 
-- Cross-region read replica promotion assumes the replica itself was healthy and not significantly lagging at disaster time; this project treats "replica too far behind or unavailable" as a real failure mode and falls back to backup restore in that case, with a correspondingly worse RPO, which is measured and reported honestly rather than hidden.
-- **Automated backup retention is 1 day** in this build, not the originally planned 7 — some AWS accounts (e.g. those under a Free Tier restriction) reject a longer retention period on RDS outright. This only affects the independent backup-restore recovery path (its own achievable RPO is correspondingly narrower); the primary cross-region replica path is unaffected and remains the main recovery mechanism. Readers deploying into an unrestricted account can safely increase this.
+- Cross-region read replica promotion assumes the replica itself was healthy and not significantly lagging at disaster time. An independent snapshot restore was tested in the primary region, but backup availability and restore in the recovery region have not been demonstrated; it is not yet a verified fallback during a primary-region outage.
+- The live deployment used **one day of automated backup retention** after a longer period was rejected by the account. Retention determines how far back a recovery point may be available; it is not a measurement of RPO or replica lag. The module defaults to seven days, subject to account restrictions.
 - Object storage (S3) replication, if in scope for a given build, is only as good as what the application actually writes to S3 and how recently. Any data generated and not yet replicated at disaster time is a genuine gap, not something this design eliminates.
-- Secrets/configuration recovery in the recovery region depends on whatever external secret store or mechanism is documented for a given build; this repository does not include a secrets management backend by itself.
+- The recovery database connection secret does not contain the inherited database password. Initial setup retrieved it from the primary region and copied it into a recovery Kubernetes Secret. Rebuilding that Secret during a primary-region outage is therefore not currently demonstrated. A recovery-local credential mechanism is required and must be tested before treating this recovery path as independent.
 
 ## Cost and infrastructure
 

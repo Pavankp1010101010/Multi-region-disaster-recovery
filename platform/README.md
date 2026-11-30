@@ -45,7 +45,7 @@ Verify: `kubectl --context <primary|recovery> -n argocd get pods`
 
 ### 3. Connecting the app to RDS
 
-Both environments' Helm values now point at a real RDS database (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). Create that Kubernetes Secret once per cluster, from each environment's Terraform outputs — never commit these values:
+Both environments' Helm values point at RDS (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). The following records the original setup, not a complete or safe recovery procedure. Do not pass passwords in command-line arguments or commit secret values. The recovery secret omits the password, so rebuilding the Kubernetes Secret during a primary-region outage currently depends on primary-region credentials. A recovery-local credential mechanism and safe provisioning procedure remain to be implemented and verified:
 
 ```powershell
 # Primary cluster: has its own full connection details including password.

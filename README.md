@@ -10,7 +10,7 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Stage 0 (scope and safety), Stage 1 (design decisions and architecture), Stage 2 (demo application), Stage 3 (Terraform foundations), Stage 4 (EKS clusters, GitOps application deployment), and Stage 5 (RDS cross-region replication, independent backups, ECR replication, S3 object storage replication) are complete and verified live. The application runs against a real, replicated PostgreSQL database and S3 object storage in both regions — including a genuine application-level file upload/list/download workflow authenticated purely via IRSA — with cross-region database, image, and object replication all demonstrated working end-to-end, and an independent backup restore tested successfully. Stage 6 (CI/CD security: OIDC-based deployment, automated scanning) is next.
+Stages 0–4 have been deployed and tested. Stage 5 has demonstrated cross-region database, image, and object replication, application-level S3 access via IRSA, and an independent database snapshot restore in the primary region. However, Stage 5 remains open: recovery credentials currently depend on the primary region, and recovery-region backup availability has not been demonstrated. These historical results are not a current health check. Stage 6 (CI/CD security) follows after the Stage 5 recovery dependencies are addressed and verified.
 
 ## Start here
 
@@ -42,4 +42,3 @@ The intended end state is a small, reproducible application platform that can be
 - Failback should be deliberate and documented, not an automatic switch that risks data divergence.
 - Keep cloud costs controlled. Use a dedicated test account/environment, budget alerts, and explicit cleanup instructions.
 - Never commit credentials, secrets, Terraform state/plan files, or account-specific sensitive information.
-
