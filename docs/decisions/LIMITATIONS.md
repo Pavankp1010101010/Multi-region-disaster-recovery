@@ -29,6 +29,7 @@ This project is portfolio/demonstration-scale. Being explicit about its limitati
 
 - A warm standby in two regions, with EKS, RDS, cross-region replication, and data transfer, is not free, even at reduced capacity. This project documents actual observed costs rather than only estimates once real exercises have run.
 - This project does not implement a hard automated spending cap. Budget alerts are notifications; they do not stop resource creation or billing by themselves.
+- The release workflow gates automatic image promotion on tests, scanning, and cross-region image availability. Direct changes to GitOps configuration or privileged branch pushes can bypass this workflow unless appropriate GitHub branch protections are configured.
 
 ## What this project intentionally does not cover
 
