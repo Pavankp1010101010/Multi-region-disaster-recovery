@@ -15,3 +15,7 @@ node_max_size       = 3
 # Must match the bucket name output by infrastructure/bootstrap/state-backend.
 primary_state_bucket = "<state-bucket-name-from-bootstrap-output>"
 primary_state_region = "<state-bucket-region-from-bootstrap>"
+
+# Replication and its dedicated KMS key incur additional AWS charges.
+enable_db_backup_replication        = true
+db_replicated_backup_retention_days = 7

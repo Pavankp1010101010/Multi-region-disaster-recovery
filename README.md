@@ -10,7 +10,7 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Stages 0–4 have been deployed and tested. Stage 5 has demonstrated cross-region database, image, and object replication, application-level S3 access via IRSA, and an independent database snapshot restore in the primary region. However, Stage 5 remains open: recovery credentials currently depend on the primary region, and recovery-region backup availability has not been demonstrated. These historical results are not a current health check. Stage 6 (CI/CD security) follows after the Stage 5 recovery dependencies are addressed and verified.
+Stages 0–4 have been deployed and tested. Stage 5 has demonstrated cross-region database, image, and object replication, application-level S3 access via IRSA, recovery-region access to replicated database credentials, and independent backup restores in both regions. A recovery-region restore matched the test items' IDs, names, and timestamps against the replica. The complete recovery procedure has not yet been exercised during a primary-region outage, and these observations are not a current health check. Stage 6 (CI/CD security) follows the Stage 5 checkpoint.
 
 ## Start here
 

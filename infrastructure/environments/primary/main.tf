@@ -68,6 +68,7 @@ module "rds" {
   database_name         = var.db_name
   master_username       = var.db_master_username
   backup_retention_days = var.db_backup_retention_days
+  secret_replica_region = var.db_secret_replica_region
   is_replica            = false
 }
 

@@ -59,6 +59,10 @@ infrastructure/
 
 4. **(Optional) Enable S3 cross-region replication.** Recovery's bucket must exist first (step 3), so this is a second pass on primary: set `enable_s3_replication = true` and `recovery_state_bucket`/`recovery_state_region` in primary's `terraform.tfvars`, then `terraform apply` primary again. Leaving `enable_s3_replication = false` (the default) still creates both buckets — only the cross-region replication rule itself is deferred.
 
+Set `db_secret_replica_region` in the primary environment to the recovery region to replicate the primary connection secret there. This incurs additional Secrets Manager charges. The replicated secret contains the primary endpoint and must be combined with the recovery connection secret's endpoint; see [platform/README.md](../platform/README.md). Protect Terraform state as sensitive: it contains the database password.
+
+Set `enable_db_backup_replication = true` in the recovery environment to replicate primary RDS automated backups using a dedicated recovery-region KMS key. Set `db_replicated_backup_retention_days` to an account-supported value. Data transfer, backup storage, and the KMS key add charges. Enabling replication does not prove a restore works: wait for a usable recovery window and test a restore. Protect the key for as long as the backups are needed; losing it makes encrypted backups unusable.
+
 Every `*.tfvars`, `backend.hcl`, and `.terraform/` directory is gitignored — only the `.example` templates are committed, so this project stays generic and safe to fork into any AWS account.
 
 ## Validating without applying anything
@@ -93,4 +97,3 @@ A `trivy config` scan of this directory is clean at HIGH/CRITICAL severity. Two 
 
 - **AWS-0089 (LOW) — Terraform state S3 bucket does not have access logging enabled.** Enabling it would require a second, dedicated logging-destination bucket, adding cost and complexity disproportionate to the risk for this bucket (which only ever holds Terraform state objects, is already private, versioned, and encrypted with a customer-managed KMS key). Revisit if this project's state bucket ever holds more sensitive content.
 - **AWS-0177 (MEDIUM) — RDS instances do not have deletion protection enabled.** Deliberately disabled by default (`deletion_protection = false` in [modules/rds-postgres](modules/rds-postgres/README.md)) so this project's teardown/cleanup instructions work without an extra manual step, appropriate for a portfolio/demo project with disposable test data. A final snapshot is still taken by default on destroy (`skip_final_snapshot = false`) as a safety net. Enable deletion protection for anything beyond a demo/portfolio exercise.
-

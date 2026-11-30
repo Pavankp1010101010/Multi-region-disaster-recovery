@@ -126,3 +126,20 @@ variable "db_master_username" {
   type        = string
   default     = "dr_demo_admin"
 }
+
+variable "enable_db_backup_replication" {
+  description = "Enable cross-region automated backup replication. Transfer, backup storage, and a destination KMS key incur additional charges."
+  type        = bool
+  default     = false
+}
+
+variable "db_replicated_backup_retention_days" {
+  description = "Retention period for replicated automated backups, subject to AWS account restrictions."
+  type        = number
+  default     = 7
+
+  validation {
+    condition     = var.db_replicated_backup_retention_days >= 1 && var.db_replicated_backup_retention_days <= 35 && floor(var.db_replicated_backup_retention_days) == var.db_replicated_backup_retention_days
+    error_message = "db_replicated_backup_retention_days must be a whole number between 1 and 35."
+  }
+}

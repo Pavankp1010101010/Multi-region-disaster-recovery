@@ -140,6 +140,17 @@ variable "db_backup_retention_days" {
   default     = 7
 }
 
+variable "db_secret_replica_region" {
+  description = "Optional recovery region for replicating the primary connection secret. Replication incurs additional Secrets Manager charges."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.db_secret_replica_region == null ? true : trimspace(var.db_secret_replica_region) != "" && var.db_secret_replica_region != var.aws_region
+    error_message = "db_secret_replica_region must be null or a non-empty region different from aws_region."
+  }
+}
+
 variable "enable_ecr_replication" {
   description = "Whether to configure ECR cross-region replication from this (primary) registry to the recovery region."
   type        = bool

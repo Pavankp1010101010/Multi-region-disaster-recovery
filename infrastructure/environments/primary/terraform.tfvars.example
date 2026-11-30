@@ -18,6 +18,7 @@ db_allocated_storage_gb  = 20
 db_name                  = "dr_demo"
 db_master_username       = "dr_demo_admin"
 db_backup_retention_days = 7
+db_secret_replica_region = "us-west-2"
 
 enable_ecr_replication              = true
 ecr_replication_destination_region  = "us-west-2"

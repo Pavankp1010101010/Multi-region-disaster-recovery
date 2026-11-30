@@ -45,29 +45,19 @@ Verify: `kubectl --context <primary|recovery> -n argocd get pods`
 
 ### 3. Connecting the app to RDS
 
-Both environments' Helm values point at RDS (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). The following records the original setup, not a complete or safe recovery procedure. Do not pass passwords in command-line arguments or commit secret values. The recovery secret omits the password, so rebuilding the Kubernetes Secret during a primary-region outage currently depends on primary-region credentials. A recovery-local credential mechanism and safe provisioning procedure remain to be implemented and verified:
+Both environments' Helm values point at RDS (`bundledPostgres.enabled: false`, `externalDatabase.secretName: dr-demo-db-credentials`). Never commit secret values or pass passwords in command-line arguments. A safe primary provisioning procedure remains to be implemented.
+
+For recovery, first configure `db_secret_replica_region` in the primary Terraform environment and verify the replica is `InSync`. The replicated primary connection secret contains the password **and primary endpoint**; the separate recovery connection secret supplies the recovery endpoint. With an authorized AWS identity and Kubernetes context, create a new recovery Secret using only recovery-region Secrets Manager calls:
 
 ```powershell
-# Primary cluster: has its own full connection details including password.
-$secret = aws secretsmanager get-secret-value --secret-id <primary db_secret_arn output> --region <primary-region> --query SecretString --output text | ConvertFrom-Json
-kubectl --context primary create secret generic dr-demo-db-credentials `
-  --from-literal=host=$($secret.host) `
-  --from-literal=port=$($secret.port) `
-  --from-literal=database=$($secret.database) `
-  --from-literal=username=$($secret.username) `
-  --from-literal=password=$($secret.password)
-
-# Recovery cluster: its own secret has no password (a read replica shares the
-# primary's master credentials) — reuse the primary's password with the
-# replica's own host/port.
-$replicaSecret = aws secretsmanager get-secret-value --secret-id <recovery db_secret_arn output> --region <recovery-region> --query SecretString --output text | ConvertFrom-Json
-kubectl --context recovery create secret generic dr-demo-db-credentials `
-  --from-literal=host=$($replicaSecret.host) `
-  --from-literal=port=$($replicaSecret.port) `
-  --from-literal=database=$($replicaSecret.database) `
-  --from-literal=username=$($replicaSecret.username) `
-  --from-literal=password=$($secret.password)
+.\platform\scripts\create-recovery-db-secret.ps1 `
+  -RecoveryRegion <recovery-region> `
+  -RecoveryContext <recovery-context> `
+  -PrimarySecretName <primary-connection-secret-name> `
+  -RecoverySecretName <recovery-connection-secret-name>
 ```
+
+The script sends the Secret to Kubernetes over stdin instead of passing its values in arguments or writing a file. It fails if the Kubernetes Secret already exists rather than replacing it. When rebuilding an existing Secret, follow a reviewed operational procedure to replace it and restart affected pods. Kubernetes Secret access and encryption at rest must be restricted appropriately. Secret replication adds cost, depends on recovery-region KMS and IAM access, and does not guarantee that the latest credential change has replicated at the time of a disaster.
 
 ### 4. Connecting the app to S3 (optional object storage)
 

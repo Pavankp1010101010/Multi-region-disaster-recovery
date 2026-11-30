@@ -84,6 +84,20 @@ module "rds" {
   replicate_source_db  = data.terraform_remote_state.primary.outputs.db_instance_arn
 }
 
+resource "aws_kms_key" "replicated_backups" {
+  count                   = var.enable_db_backup_replication ? 1 : 0
+  description             = "Encrypts replicated automated database backups in the recovery region."
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+}
+
+resource "aws_db_instance_automated_backups_replication" "this" {
+  count                  = var.enable_db_backup_replication ? 1 : 0
+  source_db_instance_arn = data.terraform_remote_state.primary.outputs.db_instance_arn
+  retention_period       = var.db_replicated_backup_retention_days
+  kms_key_id             = aws_kms_key.replicated_backups[0].arn
+}
+
 module "s3_storage" {
   source = "../../modules/s3-storage"
 

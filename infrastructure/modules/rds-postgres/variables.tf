@@ -74,6 +74,17 @@ variable "backup_retention_days" {
   default     = 7
 }
 
+variable "secret_replica_region" {
+  description = "Optional AWS region in which to replicate the primary connection secret. Uses the destination region's AWS managed Secrets Manager key."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.secret_replica_region == null ? true : trimspace(var.secret_replica_region) != ""
+    error_message = "secret_replica_region must be null or a non-empty AWS region."
+  }
+}
+
 variable "multi_az" {
   description = "Whether to deploy a Multi-AZ standby. Disabled by default to control cost for a portfolio/demo project — see docs/decisions/LIMITATIONS.md."
   type        = bool

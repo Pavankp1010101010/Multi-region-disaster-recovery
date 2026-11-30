@@ -116,6 +116,13 @@ resource "aws_secretsmanager_secret" "db_connection" {
   description = "Connection details for ${local.identifier}."
   kms_key_id  = aws_kms_key.db.arn
   tags        = local.common_tags
+
+  dynamic "replica" {
+    for_each = var.secret_replica_region == null ? [] : [var.secret_replica_region]
+    content {
+      region = replica.value
+    }
+  }
 }
 
 resource "aws_secretsmanager_secret_version" "db_connection" {
@@ -127,8 +134,8 @@ resource "aws_secretsmanager_secret_version" "db_connection" {
     username = var.is_replica ? var.master_username : var.master_username
     password = var.is_replica ? null : random_password.master[0].result
     # Read replicas share the source's master credentials; the password
-    # itself is only ever stored once, in the primary's secret. This replica
-    # secret intentionally omits it and instead documents where to find it.
+    # itself is omitted from this connection secret. The primary's secret
+    # can optionally be replicated separately to the recovery region.
     note = var.is_replica ? "Read replica shares master credentials with the source (primary) instance. Retrieve the password from the primary's Secrets Manager secret, not here." : null
   })
 }
