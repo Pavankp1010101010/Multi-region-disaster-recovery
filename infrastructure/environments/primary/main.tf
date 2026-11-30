@@ -99,6 +99,8 @@ module "github_actions_identity" {
   project_name            = var.project_name
   github_repository       = var.github_repository
   github_branch           = var.github_branch
+  github_owner_id         = var.github_owner_id
+  github_repository_id    = var.github_repository_id
   manage_oidc_provider    = var.manage_github_oidc_provider
   primary_repository_arn  = module.ecr_repository.repository_arn
   recovery_repository_arn = "arn:${data.aws_partition.current.partition}:ecr:${var.ecr_replication_destination_region}:${data.aws_caller_identity.current.account_id}:repository/${module.ecr_repository.repository_name}"

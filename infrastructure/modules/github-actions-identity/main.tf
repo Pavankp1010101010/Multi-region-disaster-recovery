@@ -34,6 +34,28 @@ variable "github_branch" {
   }
 }
 
+variable "github_owner_id" {
+  description = "Immutable GitHub owner ID when the repository uses immutable OIDC subjects; otherwise null."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.github_owner_id == null ? var.github_repository_id == null : can(regex("^[0-9]+$", var.github_owner_id)) && var.github_repository_id != null
+    error_message = "Provide both GitHub IDs as numeric strings, or leave both null for legacy OIDC subjects."
+  }
+}
+
+variable "github_repository_id" {
+  description = "Immutable GitHub repository ID when the repository uses immutable OIDC subjects; otherwise null."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.github_repository_id == null ? true : can(regex("^[0-9]+$", var.github_repository_id))
+    error_message = "github_repository_id must be null or a numeric string."
+  }
+}
+
 variable "manage_oidc_provider" {
   description = "Create the account-wide GitHub OIDC provider. Leave false when it already exists."
   type        = bool
@@ -59,6 +81,13 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 locals {
   oidc_provider_arn = var.manage_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
+  subject_repository = var.github_owner_id == null ? var.github_repository : format(
+    "%s@%s/%s@%s",
+    split("/", var.github_repository)[0],
+    var.github_owner_id,
+    split("/", var.github_repository)[1],
+    var.github_repository_id,
+  )
 }
 
 data "aws_iam_policy_document" "trust" {
@@ -80,7 +109,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"]
+      values   = ["repo:${local.subject_repository}:ref:refs/heads/${var.github_branch}"]
     }
   }
 }

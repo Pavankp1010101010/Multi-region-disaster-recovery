@@ -186,6 +186,18 @@ variable "github_branch" {
   default     = "main"
 }
 
+variable "github_owner_id" {
+  description = "Immutable GitHub owner ID if the repository uses immutable OIDC subjects; otherwise null."
+  type        = string
+  default     = null
+}
+
+variable "github_repository_id" {
+  description = "Immutable GitHub repository ID if the repository uses immutable OIDC subjects; otherwise null."
+  type        = string
+  default     = null
+}
+
 variable "manage_github_oidc_provider" {
   description = "Create the account-wide GitHub OIDC provider; leave false if already managed elsewhere."
   type        = bool

@@ -28,6 +28,9 @@ ecr_replication_destination_region  = "us-west-2"
 enable_github_actions_identity = false
 github_repository              = "example-owner/example-repository"
 github_branch                  = "main"
+# For immutable GitHub OIDC subjects, set both numeric IDs; otherwise omit both.
+# github_owner_id              = "<github-owner-id>"
+# github_repository_id         = "<github-repository-id>"
 manage_github_oidc_provider    = false
 
 # Set to true only after the recovery environment's bucket already exists
