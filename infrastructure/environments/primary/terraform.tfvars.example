@@ -50,6 +50,11 @@ enable_s3_replication = false
 enable_s3_replication_metrics = false
 enable_s3_replication_observability = false
 # s3_replication_runbook_url = "https://example.com/your-s3-replication-runbook"
+
+# Optional external readiness checks: primary must use us-east-1 for Route 53 metrics.
+enable_readiness_observability = false
+readiness_endpoints = {}
+# readiness_runbook_url = "https://example.com/your-readiness-runbook"
 # recovery_state_bucket = "<state-bucket-name-from-bootstrap-output>"
 # recovery_state_region = "<state-bucket-region-from-bootstrap>"
 

@@ -185,3 +185,14 @@ module "s3_replication_observability" {
   alert_topic_arn    = module.alert_notifications[0].topic_arn
   runbook_url        = var.s3_replication_runbook_url
 }
+
+module "readiness_observability" {
+  count  = var.enable_readiness_observability ? 1 : 0
+  source = "../../modules/readiness-observability"
+
+  project_name    = var.project_name
+  environment     = var.environment_role
+  endpoints       = var.readiness_endpoints
+  alert_topic_arn = module.alert_notifications[0].topic_arn
+  runbook_url     = var.readiness_runbook_url
+}

@@ -81,6 +81,13 @@ jobs:
           terraform init -backend=false
           terraform test
 
+      - name: Test readiness monitoring configuration
+        if: matrix.working_directory == 'infrastructure/environments/primary'
+        working-directory: infrastructure/modules/readiness-observability
+        run: |
+          terraform init -backend=false
+          terraform test
+
   security-scan:
     name: Trivy config scan (infrastructure + platform)
     runs-on: ubuntu-latest

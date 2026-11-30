@@ -285,6 +285,27 @@ variable "s3_replication_runbook_url" {
   default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/s3-replication-alerts.md"
 }
 
+variable "enable_readiness_observability" {
+  description = "Create external readiness checks and alarms in us-east-1."
+  type        = bool
+  default     = false
+  validation {
+    condition     = !var.enable_readiness_observability || (var.aws_region == "us-east-1" && var.enable_alert_notifications && length(var.readiness_endpoints) > 0)
+    error_message = "Readiness monitoring requires a us-east-1 primary, alert notifications and at least one endpoint."
+  }
+}
+
+variable "readiness_endpoints" {
+  description = "Named endpoint hostnames for external HTTP /readyz checks."
+  type        = map(string)
+  default     = {}
+}
+
+variable "readiness_runbook_url" {
+  type    = string
+  default = "https://github.com/Pavankp1010101010/Multi-region-disaster-recovery/blob/main/docs/runbooks/readiness-alerts.md"
+}
+
 variable "recovery_state_bucket" {
   description = "Name of the S3 bucket holding the recovery environment's Terraform state. Required when enable_s3_replication is true."
   type        = string
