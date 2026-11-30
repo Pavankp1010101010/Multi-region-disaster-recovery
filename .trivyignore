@@ -6,3 +6,11 @@
 # is a plain integer (milliseconds), not a secret - false positive on the key name.
 # See platform/README.md "Accepted security scan findings".
 KSV-01010
+
+# AWS-0177: RDS instances (infrastructure/modules/rds-postgres) do not have
+# deletion protection enabled. Deliberately disabled by default so this
+# project's teardown instructions work without an extra manual step,
+# appropriate for a portfolio/demo project. A final snapshot is still taken
+# on destroy as a safety net. See infrastructure/README.md "Accepted security
+# scan findings".
+AWS-0177
