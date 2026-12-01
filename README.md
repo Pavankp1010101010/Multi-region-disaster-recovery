@@ -10,9 +10,13 @@ This project is intentionally distinct from the existing `aws-gitops-platform` p
 
 ## Status
 
-Stages 0–5 have been deployed and tested, including cross-region data replication and an independent recovery-region database restore whose test items matched the replica. Stage 6 has demonstrated a CI-tested, scanned image release through repository-scoped OIDC, cross-region digest verification, and automatic GitOps rollout to both regions. **Accepted Stage 6 exception:** direct pushes remain enabled, so GitOps changes can bypass CI despite the plan's repository-wide security checkpoint. Stage 7 observability has been deployed and verified as described in the [monitoring evidence](docs/validation/stage-7-observability.md), with documented gaps: the S3 failure alarm had insufficient data, and no real S3 replication failure was induced. A complete regional-outage exercise and measured RTO/RPO remain outstanding; these observations are not a current health check.
+The demonstration infrastructure was decommissioned on December 1, 2026 to
+stop ongoing costs. The repository and historical evidence remain; a new
+deployment requires provisioning infrastructure and a state backend again.
 
-Stage 8 is paused pending exercise approval. An isolated rehearsal replica was promoted after a controlled marker and source fence, but post-promotion application writes, recovery timing and failback have not been verified. The private exercise cannot demonstrate public endpoint routing or DNS failover. New failback and operator-helper implementations are awaiting validation.
+Before teardown, stages 0–5 were deployed and tested, including cross-region data replication and an independent recovery-region database restore whose test items matched the replica. Stage 6 demonstrated a CI-tested, scanned image release through repository-scoped OIDC, cross-region digest verification, and automatic GitOps rollout to both regions. **Accepted Stage 6 exception:** direct pushes remained enabled, so GitOps changes could bypass CI despite the plan's repository-wide security checkpoint. Stage 7 observability was deployed and verified as described in the [monitoring evidence](docs/validation/stage-7-observability.md), with documented gaps: the S3 failure alarm had insufficient data, and no real S3 replication failure was induced. A complete regional-outage exercise and measured RTO/RPO were not completed.
+
+Stage 8 ended without a complete exercise. An isolated rehearsal replica was promoted after a controlled marker and source fence, but post-promotion application writes, recovery timing and failback were not verified before teardown. The private exercise could not demonstrate public endpoint routing or DNS failover. The failback and operator-helper implementations remain unverified.
 
 ## Start here
 
